@@ -1,0 +1,29 @@
+{
+  "categorical_cols": [
+    "Clump_thickness",
+    "Uniformity_of_cell_size",
+    "Uniformity_of_cell_shape",
+    "Marginal_adhesion",
+    "Single_epithelial_cell_size",
+    "Bare_nuclei",
+    "Bland_chromatin",
+    "Normal_nucleoli",
+    "Mitoses"
+  ],
+  "key": "bcw",
+  "n_clusters": 2,
+  "n_samples": 699,
+  "notes": [
+    "Integer-valued attributes are treated as categorical to match Table 10: 0 numerical, 9 categorical.",
+    "Missing Bare_nuclei values are filled with the mode, as described in the paper."
+  ],
+  "numeric_cols": [],
+  "processed_csv": "processed\\bcw.csv",
+  "raw_csv": "raw\\bcw.csv",
+  "source_name": "Breast Cancer Wisconsin (Original)",
+  "target_col": "target",
+  "target_counts": {
+    "2": 458,
+    "4": 241
+  }
+}

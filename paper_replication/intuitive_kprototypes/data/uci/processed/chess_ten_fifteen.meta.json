@@ -1,0 +1,26 @@
+{
+  "categorical_cols": [
+    "white-king-file",
+    "white-rook-file",
+    "black-king-file"
+  ],
+  "key": "chess_ten_fifteen",
+  "n_clusters": 2,
+  "n_samples": 4151,
+  "notes": [
+    "Filtered target labels to 'ten' and 'fifteen' as described by the paper. This yields 4151 objects."
+  ],
+  "numeric_cols": [
+    "white-king-rank",
+    "white-rook-rank",
+    "black-king-rank"
+  ],
+  "processed_csv": "processed\\chess_ten_fifteen.csv",
+  "raw_csv": "raw\\chess_ten_fifteen.csv",
+  "source_name": "Chess (King-Rook vs. King)",
+  "target_col": "target",
+  "target_counts": {
+    "fifteen": 2166,
+    "ten": 1985
+  }
+}

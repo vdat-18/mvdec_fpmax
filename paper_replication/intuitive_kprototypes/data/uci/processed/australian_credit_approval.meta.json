@@ -1,0 +1,34 @@
+{
+  "categorical_cols": [
+    "A1",
+    "A4",
+    "A5",
+    "A6",
+    "A8",
+    "A9",
+    "A11",
+    "A12"
+  ],
+  "key": "australian_credit_approval",
+  "n_clusters": 2,
+  "n_samples": 690,
+  "notes": [
+    "Matches Table 10: 6 numerical, 8 categorical, 690 objects."
+  ],
+  "numeric_cols": [
+    "A2",
+    "A3",
+    "A7",
+    "A10",
+    "A13",
+    "A14"
+  ],
+  "processed_csv": "processed\\australian_credit_approval.csv",
+  "raw_csv": "raw\\australian_credit_approval.csv",
+  "source_name": "Statlog (Australian Credit Approval)",
+  "target_col": "target",
+  "target_counts": {
+    "0": 383,
+    "1": 307
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "categorical_cols": [
+    "date",
+    "plant-stand",
+    "precip",
+    "temp",
+    "hail",
+    "crop-hist",
+    "area-damaged",
+    "severity",
+    "seed-tmt",
+    "germination",
+    "leaves",
+    "lodging",
+    "stem-cankers",
+    "canker-lesion",
+    "fruiting-bodies",
+    "external-decay",
+    "mycelium",
+    "int-discolor",
+    "sclerotia",
+    "fruit-pods",
+    "roots"
+  ],
+  "key": "soybean_small_no_constants",
+  "n_clusters": 4,
+  "n_samples": 47,
+  "notes": [
+    "Removes constant columns from the current UCI frame, following the preprocessing sentence in the paper.",
+    "This does not match Table 10's printed count of 35 categorical attributes; it keeps 21 categorical attributes."
+  ],
+  "numeric_cols": [],
+  "processed_csv": "processed\\soybean_small_no_constants.csv",
+  "raw_csv": "raw\\soybean_small_no_constants.csv",
+  "source_name": "Soybean (Small)",
+  "target_col": "target",
+  "target_counts": {
+    "D1": 10,
+    "D2": 10,
+    "D3": 10,
+    "D4": 17
+  }
+}

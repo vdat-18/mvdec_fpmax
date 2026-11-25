@@ -1,0 +1,34 @@
+{
+  "categorical_cols": [
+    "sex",
+    "cp",
+    "fbs",
+    "restecg",
+    "exang",
+    "slope",
+    "ca",
+    "thal"
+  ],
+  "key": "heart_cleveland_2",
+  "n_clusters": 2,
+  "n_samples": 303,
+  "notes": [
+    "Converts Cleveland target to absence/presence: 0 versus 1..4.",
+    "The 'ca' attribute is treated as categorical so the feature split matches Table 10: 5 numerical and 8 categorical."
+  ],
+  "numeric_cols": [
+    "age",
+    "trestbps",
+    "chol",
+    "thalach",
+    "oldpeak"
+  ],
+  "processed_csv": "processed\\heart_cleveland_2.csv",
+  "raw_csv": "raw\\heart_cleveland_2.csv",
+  "source_name": "Heart Disease",
+  "target_col": "target",
+  "target_counts": {
+    "0": 164,
+    "1": 139
+  }
+}

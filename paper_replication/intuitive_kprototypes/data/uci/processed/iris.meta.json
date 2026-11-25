@@ -1,0 +1,24 @@
+{
+  "categorical_cols": [],
+  "key": "iris",
+  "n_clusters": 3,
+  "n_samples": 150,
+  "notes": [
+    "Matches Table 10: 4 numerical, 0 categorical, 150 objects."
+  ],
+  "numeric_cols": [
+    "sepal length",
+    "sepal width",
+    "petal length",
+    "petal width"
+  ],
+  "processed_csv": "processed\\iris.csv",
+  "raw_csv": "raw\\iris.csv",
+  "source_name": "Iris",
+  "target_col": "target",
+  "target_counts": {
+    "Iris-setosa": 50,
+    "Iris-versicolor": 50,
+    "Iris-virginica": 50
+  }
+}

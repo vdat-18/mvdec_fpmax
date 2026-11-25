@@ -1,0 +1,52 @@
+{
+  "categorical_cols": [],
+  "key": "ionosphere",
+  "n_clusters": 2,
+  "n_samples": 351,
+  "notes": [
+    "Attribute2 is constant in the UCI frame and is removed to match Table 10: 33 numerical attributes."
+  ],
+  "numeric_cols": [
+    "Attribute1",
+    "Attribute3",
+    "Attribute4",
+    "Attribute5",
+    "Attribute6",
+    "Attribute7",
+    "Attribute8",
+    "Attribute9",
+    "Attribute10",
+    "Attribute11",
+    "Attribute12",
+    "Attribute13",
+    "Attribute14",
+    "Attribute15",
+    "Attribute16",
+    "Attribute17",
+    "Attribute18",
+    "Attribute19",
+    "Attribute20",
+    "Attribute21",
+    "Attribute22",
+    "Attribute23",
+    "Attribute24",
+    "Attribute25",
+    "Attribute26",
+    "Attribute27",
+    "Attribute28",
+    "Attribute29",
+    "Attribute30",
+    "Attribute31",
+    "Attribute32",
+    "Attribute33",
+    "Attribute34"
+  ],
+  "processed_csv": "processed\\ionosphere.csv",
+  "raw_csv": "raw\\ionosphere.csv",
+  "source_name": "Ionosphere",
+  "target_col": "target",
+  "target_counts": {
+    "b": 126,
+    "g": 225
+  }
+}
