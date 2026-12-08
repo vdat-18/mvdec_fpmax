@@ -249,6 +249,12 @@ ACC / NMI ở từng lần refresh K-Means (`trajectory/*.jsonl`, `trajectory_su
   phân phối của mô hình. Nếu 130 seed full-batch và 90 seed mini-batch đều không đạt thì kết luận là dòng Fused
   chỉ khớp theo từng chỉ số.
 
+**Kết quả Run T (xong 2026-12-08 13:08):** 15 seed, 270 checkpoint. **0/270 checkpoint đạt cả hai**, 0/15 seed
+có checkpoint nào đạt. 32 checkpoint đạt ACC, 11 checkpoint đạt NMI, nhưng không cái nào đạt cả hai. Gần nhất là
+full-batch seed 48, bước 120: 0.7761 / 0.6137 (thiếu ACC 0.0052). Run A seed 124 chạm NMI 0.6199 nhưng ACC tối đa
+0.7732. Seed 51 / 96 có ACC 0.81 nhưng NMI ≤ 0.586. Vậy chọn checkpoint sớm (early stop) cũng không cho ra dòng
+Fused. File: `artifacts/kaggle_out/mvdec-figure2-head-trajectory-top/.../trajectory_checkpoints.csv`.
+
 ### Kịch bản output-average (Run G: code commit `4ec495b`; chờ slot GPU trên Kaggle, chưa có kết quả)
 
 Ý tưởng: Fig. 1 và Sec. 3.2 nói lấy trung bình "outputs" của hai model. Nếu tác giả lấy trung bình cả vector
@@ -269,7 +275,22 @@ Eq. 5 thì ghi mỗi view một loss riêng, nên đây là chỗ text và công
   cả hai nhánh. Ghim commit `4ec495b`. Kernel `vandatzz/mvdec-figure2-head-output-average`; tải kết quả về
   `artifacts/kaggle_out/mvdec-figure2-head-output-average` như Run F.
 
-### Kịch bản View2 cỡ DEKM (Run H: commit `0db3311`, chờ slot GPU trên Kaggle)
+**Kết quả F1+F2+F3 đủ 120 seed full-batch (F2 xong 2026-12-08 15:31): F2 không thêm seed nào đạt. Tổng vẫn 1/120
+(chỉ seed 138); fused = View1 ở 120/120 seed; fused trung bình 0.752 / 0.577; View2 trung bình 0.46 / 0.17, tối
+đa 0.63 / 0.36.** Đoạn dưới là số tạm khi mới có 80 seed:
+
+**Kết quả tạm F1 + F3 (80 seed full-batch, xong 2026-12-08 khoảng 14:50):** **1/80 seed đạt cả hai:
+seed 138, fused 0.8332 / 0.6266** (4 checkpoint cuối, bước 100-130, đều đạt). Nhưng đây không phải dòng Table 2:
+fused = View1 (0.8334 / 0.6270, vượt xa View1 paper 0.7642 / 0.5999), View2 chỉ 0.59 / 0.35 (paper 0.6501 / 0.5129).
+Paper có fused > View1 khoảng +0.017 ACC; mô hình này không bao giờ cho fused > View1. Seed 147 gần đạt: 0.7785 / 0.6239.
+Trung bình fused 0.753 / 0.579, tức seed 138 là seed đuôi phân phối (khoảng 1/80).
+
+**Kết quả Run G (xong 2026-12-08 15:00):** 2 nhánh × 10 seed (42-51). **0/20 seed và 0/391 checkpoint đạt cả
+hai.** Output-average kém hơn Run A: fused NMI trung bình 0.544 (Run A khoảng 0.60), không seed nào đạt NMI 0.6141.
+Gần nhất là no-L1 seed 48: 0.7753 / 0.6020. View2 vẫn chỉ khoảng 0.08-0.09 NMI, fused = View1 ở cả 20 seed.
+Vậy cách hiểu "lấy trung bình output rồi tính một loss" không phải cách tác giả dùng.
+
+### Kịch bản View2 cỡ DEKM (Run H: commit `0db3311`, đẩy lên Kaggle 13:52, đang chờ GPU)
 
 Ý tưởng: Fig. 2 vẽ View2 cho dữ liệu air-pollution 13 chiều. Với text, dòng View2 của Table 2 gần bằng DEKM
 (20NEWS 40.86 so với 41.08, RCV1 62.35 so với 62.12), nên View2 cho text có thể là U-Net cùng độ rộng DEKM
