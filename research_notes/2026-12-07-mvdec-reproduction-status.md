@@ -8,6 +8,13 @@ Paper: `docs/2025_Multi-view Deep Embedded Clustering- Exploring a new dimension
 
 ## 1. Kết luận hiện tại
 
+**Verdict tạm (2026-12-08, chờ Run H):** theo văn bản paper, **không reproduce được toàn bộ Table 2** trên REUTERS.
+Đã thử: 90 seed mini-batch (0/90 đạt cả ACC và NMI), 120 seed full-batch (1/120, chỉ seed 138, nơi fused = View1),
+270 checkpoint early-stopping (0), output-average 20 seed / 391 checkpoint (0). Hàng Fused chỉ đạt bởi một seed đuôi.
+Mẫu của paper (View2 ≈ 0.65/0.51, fused > View1) không xuất hiện: View2 luôn ≈ 0.46/0.17 (tối đa 0.63/0.36) và fused = View1 ở 120/120 seed.
+Phần chưa kiểm tra: View2 cỡ DEKM (Run H, `datnguyends/` và `vandatzz/mvdec-dekm-width-view2`, cả hai QUEUED lúc 21:07).
+Bằng chứng gộp: `docs/audit_evidence/mvdec_reuters_2026-12-08/`. Nếu H đạt View2 ≈ 0.51 thì sửa verdict này.
+
 Fused row nhiều khả năng là **một lần chạy tốt của một mô hình gần như bằng DEKM**, không phải
 "View1 cộng lợi ích fusion". Vì vậy tiêu chí thành công nên là: số của paper **nằm trong phân phối
 theo seed** của mô hình dựng lại, không phải khớp một con số.
