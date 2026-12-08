@@ -1781,6 +1781,56 @@ def test_direct_joint_head_no_l1_and_full_batch_change_one_setting(monkeypatch):
     assert mvdec.resolve_refinement_batch_size(no_l1, 10_000, 256) == 256
 
 
+def test_direct_joint_head_output_average_arms_change_only_reconstruction(monkeypatch):
+    mvdec = _load_mvdec(monkeypatch)
+    base = mvdec.PUBLIC_DIRECT_JOINT_HEAD_PROTOCOL
+    target = mvdec.RECONSTRUCTION_TARGET_OUTPUT_AVERAGE
+    arms = {
+        mvdec.PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_PROTOCOL_ID: (
+            "MvDEC-2025-View2-direct-joint-head-output-average-diagnostic",
+            {"reconstruction_target": target},
+        ),
+        mvdec.PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_NO_L1_PROTOCOL_ID: (
+            "MvDEC-2025-View2-direct-joint-head-output-average-no-L1-diagnostic",
+            {"reconstruction_target": target, "reconstruction_weight": 0.0},
+        ),
+    }
+    ignored = {"protocol_id", "claim_scope", "decision_provenance"}
+    for protocol_id, (method_name, changed) in arms.items():
+        protocol = mvdec.resolve_mvdec_protocol(
+            protocol_id,
+            kmeans_weight=0.0,
+            greedy_weight=1.0,
+            eigen_direction="largest",
+            target_mode="frozen_snapshot",
+        )
+
+        assert protocol is mvdec.PUBLIC_PROTOCOLS[protocol_id]
+        assert protocol_id in mvdec.PROTOCOL_IDS
+        assert mvdec.protocol_method_name(protocol) == method_name
+        assert protocol.claim_scope.startswith("Controlled diagnostic")
+        assert protocol.decision_provenance
+        differing = {
+            field
+            for field in vars(base)
+            if field not in ignored
+            and getattr(protocol, field) != getattr(base, field)
+        }
+        assert differing == set(changed)
+        objective = protocol.manifest_contract(0.001)["objective"]
+        assert objective["reconstruction_target"] == target
+        mvdec.validate_protocol_dataset_scope(protocol, "REUTERS")
+
+    assert "reconstruction_target" not in base.manifest_contract(0.001)["objective"]
+    with pytest.raises(ValueError, match="Unsupported reconstruction target"):
+        replace(base, reconstruction_target="unknown")
+    with pytest.raises(ValueError, match="Output-average reconstruction needs"):
+        replace(
+            mvdec.PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_PROTOCOL,
+            view1_initialization_policy=mvdec.VIEW1_INITIALIZATION_IMPORTED_DEKM_F,
+        )
+
+
 def test_release_batch_order_and_dynamic_kmeans_restarts(monkeypatch):
     mvdec = _load_mvdec(monkeypatch)
 

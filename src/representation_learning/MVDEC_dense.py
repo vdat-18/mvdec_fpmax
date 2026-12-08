@@ -91,6 +91,10 @@ from pipeline.mvdec_contract import (
     PAPER_RESOLVED_RELEASE_L2_FULL_BATCH_PROTOCOL_ID,
     PUBLIC_DIRECT_JOINT_HEAD_FULL_BATCH_PROTOCOL_ID,
     PUBLIC_DIRECT_JOINT_HEAD_NO_L1_PROTOCOL_ID,
+    PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_NO_L1_PROTOCOL_ID,
+    PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_PROTOCOL_ID,
+    RECONSTRUCTION_TARGET_OUTPUT_AVERAGE,
+    RECONSTRUCTION_TARGET_PER_VIEW,
     REFINEMENT_PROGRESS_UNIT_DATASET_EPOCHS,
     REFINEMENT_PROGRESS_UNIT_KMEANS_REFRESH_WINDOWS,
     REFINEMENT_REPRESENTATION_FUSED,
@@ -181,6 +185,8 @@ PUBLIC_REPRODUCTION_PROTOCOL_IDS = frozenset(
         PUBLIC_DIRECT_JOINT_HEAD_L2NORM_PROTOCOL_ID,
         PUBLIC_DIRECT_JOINT_HEAD_NO_L1_PROTOCOL_ID,
         PUBLIC_DIRECT_JOINT_HEAD_FULL_BATCH_PROTOCOL_ID,
+        PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_PROTOCOL_ID,
+        PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_NO_L1_PROTOCOL_ID,
         *ALIGNED_BALANCED_PROTOCOL_IDS,
         *EQUATION11_PROTOCOL_IDS,
         *INDEPENDENT_DEKM_VIEW2_PROTOCOL_IDS,
@@ -199,6 +205,8 @@ PROTOCOL_IDS = (
     PUBLIC_DIRECT_JOINT_HEAD_L2NORM_PROTOCOL_ID,
     PUBLIC_DIRECT_JOINT_HEAD_NO_L1_PROTOCOL_ID,
     PUBLIC_DIRECT_JOINT_HEAD_FULL_BATCH_PROTOCOL_ID,
+    PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_PROTOCOL_ID,
+    PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_NO_L1_PROTOCOL_ID,
     LITERAL_EQUATION11_PROTOCOL_ID,
     EQUATION11_SMALLEST_FROZEN_PROTOCOL_ID,
     EQUATION11_LARGEST_SELECTED_ONLY_PROTOCOL_ID,
@@ -343,6 +351,7 @@ class MvdecProtocol:
     view2_base_units: int = 0
     table1_sample_counts: bool = False
     refinement_learning_rate: float = 0.0
+    reconstruction_target: str = RECONSTRUCTION_TARGET_PER_VIEW
 
     def __post_init__(self) -> None:
         validate_loss_weights(
@@ -428,6 +437,22 @@ class MvdecProtocol:
             raise ValueError(
                 "refinement_learning_rate must be non-negative; 0 keeps the "
                 "Keras Adam default."
+            )
+        if self.reconstruction_target not in {
+            RECONSTRUCTION_TARGET_PER_VIEW,
+            RECONSTRUCTION_TARGET_OUTPUT_AVERAGE,
+        }:
+            raise ValueError(
+                f"Unsupported reconstruction target: {self.reconstruction_target!r}."
+            )
+        if self.reconstruction_target == RECONSTRUCTION_TARGET_OUTPUT_AVERAGE and (
+            self.refinement_objective != RELEASE_REFINEMENT_OBJECTIVE
+            or self.view1_initialization_policy
+            != VIEW1_INITIALIZATION_PRETRAINED_MVDEC
+        ):
+            raise ValueError(
+                "Output-average reconstruction needs the release refinement "
+                "objective and a View1 pretrained inside the MvDEC run."
             )
         valid_alignment_modes = {
             ALIGNMENT_UNCENTERED_ROW_L2,
@@ -576,6 +601,10 @@ class MvdecProtocol:
             }
         if self.fusion_contract != FUSION_ENCODER_AVERAGE:
             contract["architecture"]["fusion"] = self.fusion_contract
+        if self.reconstruction_target != RECONSTRUCTION_TARGET_PER_VIEW:
+            contract["objective"]["reconstruction_target"] = (
+                self.reconstruction_target
+            )
         if self.protocol_id in PUBLIC_PROTOCOL_IDS:
             contract["schedule"] = {
                 "scope": "public_datasets_only",
@@ -813,6 +842,38 @@ PUBLIC_DIRECT_JOINT_HEAD_FULL_BATCH_PROTOCOL = replace(
             "full-dataset batches.",
         ),
     ),
+)
+
+PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_PROTOCOL = replace(
+    PUBLIC_DIRECT_JOINT_HEAD_PROTOCOL,
+    protocol_id=PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_PROTOCOL_ID,
+    claim_scope=(
+        "Controlled diagnostic: the Fig. 2 direct-head protocol with the "
+        "reconstruction loss taken on the average of the two full view outputs, "
+        "in joint pretraining and in refinement; not an exact-paper reproduction"
+    ),
+    reconstruction_target=RECONSTRUCTION_TARGET_OUTPUT_AVERAGE,
+    decision_provenance=(
+        (
+            "reconstruction_target",
+            "paper_explicit_conflicting_statement",
+            "Fig. 1 and Sec. 3.2 average the outputs of the two models; applied "
+            "to the full DEKM-style [latent, reconstruction] output this leaves "
+            "the DEKM release losses unchanged. Eq. 5 instead sums one "
+            "reconstruction loss per view.",
+        ),
+    ),
+)
+
+PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_NO_L1_PROTOCOL = replace(
+    PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_PROTOCOL,
+    protocol_id=PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_NO_L1_PROTOCOL_ID,
+    claim_scope=(
+        "Controlled diagnostic: the output-average Fig. 2 direct-head protocol "
+        "without the L1 reconstruction term during refinement, as the DEKM "
+        "release loop; not an exact-paper reproduction"
+    ),
+    reconstruction_weight=0.0,
 )
 
 
@@ -1791,6 +1852,12 @@ PUBLIC_PROTOCOLS = {
     PUBLIC_DIRECT_JOINT_HEAD_FULL_BATCH_PROTOCOL_ID: (
         PUBLIC_DIRECT_JOINT_HEAD_FULL_BATCH_PROTOCOL
     ),
+    PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_PROTOCOL_ID: (
+        PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_PROTOCOL
+    ),
+    PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_NO_L1_PROTOCOL_ID: (
+        PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_NO_L1_PROTOCOL
+    ),
     LITERAL_EQUATION11_PROTOCOL_ID: LITERAL_EQUATION11_PROTOCOL,
     EQUATION11_SMALLEST_FROZEN_PROTOCOL_ID: (EQUATION11_SMALLEST_FROZEN_PROTOCOL),
     EQUATION11_LARGEST_SELECTED_ONLY_PROTOCOL_ID: (
@@ -2483,6 +2550,15 @@ def protocol_method_name(protocol: MvdecProtocol) -> str:
         return "MvDEC-2025-View2-direct-joint-head-no-L1-diagnostic"
     if protocol.protocol_id == PUBLIC_DIRECT_JOINT_HEAD_FULL_BATCH_PROTOCOL_ID:
         return "MvDEC-2025-View2-direct-joint-head-full-batch-diagnostic"
+    if protocol.protocol_id == PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_PROTOCOL_ID:
+        return "MvDEC-2025-View2-direct-joint-head-output-average-diagnostic"
+    if (
+        protocol.protocol_id
+        == PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_NO_L1_PROTOCOL_ID
+    ):
+        return (
+            "MvDEC-2025-View2-direct-joint-head-output-average-no-L1-diagnostic"
+        )
     if protocol.protocol_id == LITERAL_EQUATION11_PROTOCOL_ID:
         return "MvDEC-2025-Eq11-literal"
     if protocol.protocol_id == PAPER_RESOLVED_FULL_BATCH_PROTOCOL_ID:
@@ -3946,13 +4022,20 @@ def release_reconstruction_greedy_losses(
     y_pred_cluster,
     reconstruction_weight,
     greedy_weight,
+    reconstruction_target=RECONSTRUCTION_TARGET_PER_VIEW,
 ):
     """Return release-scaled L1, L4, and their weighted refinement objective."""
 
-    reconstruction_loss = release_loss_train_base(
-        x_batch,
-        y_pred1,
-    ) + release_loss_train_base(x_batch, y_pred2)
+    if reconstruction_target == RECONSTRUCTION_TARGET_OUTPUT_AVERAGE:
+        reconstruction_loss = release_loss_train_base(
+            x_batch,
+            (y_pred1 + y_pred2) / 2,
+        )
+    else:
+        reconstruction_loss = release_loss_train_base(
+            x_batch,
+            y_pred1,
+        ) + release_loss_train_base(x_batch, y_pred2)
     greedy_loss = tf.keras.losses.mse(y_true, y_pred_cluster)
     total_loss = (
         reconstruction_weight * reconstruction_loss + greedy_weight * greedy_loss
@@ -4085,6 +4168,47 @@ def train_base_view2(
         else Path(f"weight_base_view2_{ds_name}.weights.h5")
     )
     model.save_weights(path)
+
+
+def train_base_output_average(
+    ds_xx,
+    progress_interval=DEFAULT_PROGRESS_INTERVAL,
+    *,
+    view1_weights_path,
+    view2_weights_path,
+    protocol,
+):
+    """Pretrain both views jointly on the average of their full outputs."""
+
+    model1 = model_view1(load_weights=False)
+    model2 = model_view2(
+        load_weights=False,
+        architecture_id=protocol.view2_architecture_id,
+    )
+    inputs = layers.Input(shape=(input_shape,))
+    model = Model(
+        inputs=inputs,
+        outputs=layers.Average()([model1(inputs), model2(inputs)]),
+    )
+    model.compile(optimizer="adam", loss=pretraining_loss(protocol))
+    history = model.fit(
+        ds_xx,
+        epochs=pretrain_epochs,
+        verbose=0,
+        shuffle=False,
+        callbacks=[
+            PretrainProgressCallback(
+                "output_average", pretrain_epochs, progress_interval
+            )
+        ],
+    )
+    print(
+        f"pretrain output_average {ds_name}: epochs={pretrain_epochs}; "
+        f"final_loss={history.history['loss'][-1]:.5f}",
+        flush=True,
+    )
+    model1.save_weights(Path(view1_weights_path))
+    model2.save_weights(Path(view2_weights_path))
 
 
 def sorted_eig(X):
@@ -4725,6 +4849,7 @@ def train(
                     y_pred_cluster,
                     lambda_reconstruction,
                     lambda_greedy,
+                    protocol.reconstruction_target,
                 )
             elif protocol.refinement_objective == INDEPENDENT_DEKM_REFINEMENT_OBJECTIVE:
                 alignment_loss_value = tf.constant(0.0)
@@ -5487,24 +5612,33 @@ if __name__ == "__main__":
         ds_xx = make_pretraining_dataset(x, run_seed, protocol=protocol)
         run_completion_metadata = {}
         try:
-            if validated_view1_checkpoint is None:
-                train_base_view1(
+            if protocol.reconstruction_target == RECONSTRUCTION_TARGET_OUTPUT_AVERAGE:
+                train_base_output_average(
                     ds_xx,
                     args.progress_interval,
-                    weights_path=run_paths.pretrain_view1,
+                    view1_weights_path=run_paths.pretrain_view1,
+                    view2_weights_path=run_paths.pretrain_view2,
                     protocol=protocol,
                 )
             else:
-                copy_validated_checkpoint(
-                    validated_view1_checkpoint,
-                    run_paths.pretrain_view1,
+                if validated_view1_checkpoint is None:
+                    train_base_view1(
+                        ds_xx,
+                        args.progress_interval,
+                        weights_path=run_paths.pretrain_view1,
+                        protocol=protocol,
+                    )
+                else:
+                    copy_validated_checkpoint(
+                        validated_view1_checkpoint,
+                        run_paths.pretrain_view1,
+                    )
+                train_base_view2(
+                    ds_xx,
+                    args.progress_interval,
+                    weights_path=run_paths.pretrain_view2,
+                    protocol=protocol,
                 )
-            train_base_view2(
-                ds_xx,
-                args.progress_interval,
-                weights_path=run_paths.pretrain_view2,
-                protocol=protocol,
-            )
             metric = train(
                 x,
                 y=y,

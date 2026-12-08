@@ -60,9 +60,9 @@ Chi tiết từng thí nghiệm nằm ở `MVDEC_HYPOTHESIS_TESTS_2026-10-24.md`
 
 | Việc | Ghi chú |
 |---|---|
-| Run B: U-Net Fig. 2 head chạy độc lập, seed 42-51 | Vẫn `QUEUED` trên Kaggle lúc kiểm tra cuối ngày 2026-12-07 (mục 5) |
-| Run C: Run A thêm seed 52-91 | Đã đẩy lên Kaggle 2026-12-07: kernel `vandatzz/mvdec-figure2-head-fused-s52-91` (version 1), đang `QUEUED` (mục 5) |
-| Run D: biến thể Run A bỏ L1 và full-batch, seed 42-51 | Protocol + notebook sẵn sàng, cần commit + push rồi ghim commit (mục 5) |
+| Run B: U-Net Fig. 2 head chạy độc lập, seed 42-51 | Xong 05:28 ngày 2026-12-08 trên `datnguyends/mvdec-figure2-head-view2`; kết quả ở "Kết quả Run B" |
+| Run C: Run A thêm seed 52-91 | Xong 22:14 ngày 2026-12-07 trên `datnguyends/mvdec-figure2-head-fused-s52-91`; kết quả gộp ở "Kết quả Run C" |
+| Run E: Run A thêm seed 92-131 | Xong sáng 2026-12-08 trên `vandatzz/mvdec-figure2-head-fused-s92-131`; notebook `notebooks/mvdec_2025_figure2_head_fused_reuters_seeds92_131_kaggle.ipynb`; kết quả gộp ở "Kết quả Run E" |
 | Nhiều seed cho DEKM_F đứng riêng (hơn 3 seed) | Cần để biết đuôi phân phối có chạm 0.78 / 0.61 không |
 | 20NEWS, RCV1 theo hướng mới | Chỉ làm sau khi REUTERS rõ |
 | Air-pollution (Sec. 5, Table 4-5) | CSV tác giả gửi đúng schema 3765 × 13 nhưng không ra được số của paper; cần dựng lại pipeline địa lý |
@@ -156,7 +156,119 @@ Code cho Run D:
 `test_mvdec_architecture`, `test_data`); mọi cell code của hai notebook biên dịch được; cell tổng hợp chạy
 trên log thật của Run A cho đúng số ở mục 5. **Chưa kiểm:** chưa chạy hai protocol mới trên GPU.
 
-## 6. Quy ước cần biết
+### Kết quả Run D (xong 2026-12-07, kernel `vandatzz/mvdec-figure2-head-no-l1-full-batch`)
+
+REUTERS, seed 42-51, commit `ceaf321`. Output: `artifacts/kaggle_out/no-l1-full-batch/` (git-ignored).
+
+| Nhánh | fused ACC mean / max | fused NMI mean / max | View2 ACC / NMI mean | Đạt cả 0.7813 / 0.6141 | fused NMI cách View1 < 0.001 |
+|---|---|---|---|---|---|
+| Run A (gốc) | 0.7583 / 0.8037 | 0.5569 / 0.6053 | 0.4270 / 0.1438 | 0/10 | 10/10 |
+| Bỏ L1 (`..._no_l1_v1`) | 0.7582 / 0.8010 | 0.5573 / 0.6095 | 0.4382 / 0.1454 | 0/10 | 10/10 |
+| Full-batch (`..._full_batch_v1`) | 0.7527 / 0.8121 | 0.5603 / 0.6139 | 0.4373 / 0.1526 | 0/10 | 10/10 |
+
+- Cả hai thay đổi đều không làm View2 đóng góp: fused vẫn bằng View1 ở 20/20 seed.
+- View2 trong mô hình joint vẫn yếu (NMI khoảng 0.15, paper 0.5129). Bỏ L1 hay đổi batch không phải chỗ tắc.
+- Phân phối fused của ba nhánh gần như trùng nhau, nên chúng là cùng một mô hình về mặt kết quả.
+- Lưu ý vận hành: Kaggle nay mount dataset ở `/kaggle/input/datasets/<owner>/<slug>`; notebook Run B tìm bằng `rglob` nên không ảnh hưởng.
+
+### Kết quả Run B (xong 2026-12-08: View1 = DEKM_F seed 42 đóng băng, View2 Fig. 2 head train độc lập, seed 42-51)
+
+| Dòng | ACC mean ± std / max | NMI mean ± std / max | Paper (ACC / NMI) |
+|---|---|---|---|
+| View1 (đóng băng) | 0.7557 / 0.7557 | 0.5932 / 0.5932 | 0.7642 / 0.5999 |
+| View2 | 0.4304 ± 0.0507 / 0.5004 | 0.1472 ± 0.0579 / 0.2162 | 0.6501 / 0.5129 |
+| Fused | 0.7557 ± 0.0001 / 0.7558 | 0.5931 ± 0.0002 / 0.5933 | 0.7813 / 0.6141 |
+
+- View2 train độc lập vẫn yếu như trong mô hình joint (NMI 0.15 so với 0.15 ở Run A/C). Vậy View2 yếu là do chính kiến trúc View2 theo Fig. 2, không phải do train joint hay do View1 lấn át.
+- Fused vẫn bằng View1 ở 10/10 seed (|ΔNMI| ≤ 0.0005): View2 yếu thì phép trung bình Eq. 4 không đổi được cụm của View1.
+
+### Kết quả Run C (xong 2026-12-07, gộp với Run A: 50 seed, 42-91)
+
+| Dòng | ACC mean ± std / max | NMI mean ± std / max | Paper (ACC / NMI) | Seed đạt cả hai |
+|---|---|---|---|---|
+| View1 | 0.7547 ± 0.0163 / 0.8039 | 0.5780 ± 0.0310 / 0.6131 | 0.7642 / 0.5999 | 2/50 (seed 72, 81) |
+| View2 | 0.4393 ± 0.0618 / 0.5673 | 0.1567 ± 0.0539 / 0.3041 | 0.6501 / 0.5129 | 0/50 |
+| Fused | 0.7548 ± 0.0162 / 0.8037 | 0.5780 ± 0.0309 / 0.6131 | 0.7813 / 0.6141 | 0/50 |
+
+- Fused bằng View1 (|ΔNMI| < 0.001) ở 49/50 seed.
+- Seed tốt nhất (72) đạt fused 0.7658 / 0.6131: NMI chỉ thiếu 0.001, nhưng ACC thiếu 0.016. Có 1 seed đạt ACC fused, 0 seed đạt NMI fused.
+- Dòng View1 của paper nằm trong phân phối (2/50 seed đạt cả hai), khớp câu paper rằng View1 "giống DEKM_F".
+- Dòng View2 của paper nằm ngoài hẳn phân phối: max NMI 0.30 so với 0.51.
+- Dòng Fused của paper nằm ở mép trên của phân phối nhưng chưa seed nào đạt. Vì fused ≈ View1, muốn đạt dòng Fused thì cần View2 đóng góp thật, điều mô hình đúng Fig. 2 không làm được.
+
+### Kết quả Run E (xong 2026-12-08, gộp Run A + C + E: 90 seed, 42-131)
+
+Chỉ tải `per_seed_metrics.csv` và log về `artifacts/kaggle_out/fused-s92-131/` (chưa tải weight).
+
+| Dòng | ACC mean ± std / max | NMI mean ± std / max | Paper (ACC / NMI) | Đạt ACC | Đạt NMI | Đạt cả hai |
+|---|---|---|---|---|---|---|
+| View1 | 0.7541 ± 0.0163 / 0.8147 | 0.5781 ± 0.0278 / 0.6174 | 0.7642 / 0.5999 | 10 | 19 | 6/90 |
+| View2 | 0.4501 ± 0.0624 / 0.5673 | 0.1644 ± 0.0569 / 0.3062 | 0.6501 / 0.5129 | 0 | 0 | 0/90 |
+| Fused | 0.7541 ± 0.0163 / 0.8146 | 0.5782 ± 0.0277 / 0.6173 | 0.7813 / 0.6141 | 2 (seed 51, 96) | 2 (seed 95, 124) | 0/90 |
+
+- Fused bằng View1 (|ΔNMI| < 0.001) ở 89/90 seed.
+- Từng chỉ số của dòng Fused nay đều nằm trong khoảng min-max, nhưng chưa seed nào đạt cả hai cùng lúc.
+  Seed gần nhất: 124, fused 0.7724 / 0.6173 (NMI vượt, ACC thiếu 0.0089).
+- Hai seed ACC cao (51: 0.8037 / 0.5589, 96: 0.8146 / 0.5843) có NMI thấp; hai seed NMI cao có ACC khoảng 0.77.
+  Tương quan ACC-NMI theo seed là 0.62. Khoảng cách Mahalanobis của điểm paper tới tâm đám mây là 1.7
+  (13/90 seed nằm xa tâm hơn), nên điểm paper nằm trong đám mây, ở góc trên phải.
+- Nhánh full-batch của Run D (chỉ 10 seed) có seed 48 đạt 0.7760 / 0.6139: gần điểm paper nhất trong mọi run.
+
+## 6. Bản đồ kịch bản (2026-12-08)
+
+| Kịch bản | Trạng thái |
+|---|---|
+| Dòng View1 chép từ paper DEKM (trung bình 3 lần chạy của nhóm khác) | Đã xác nhận, cả 3 dataset |
+| Số mẫu ở Table 1 (210, 2000) là lỗi in | Đã xác nhận: 78.13% của 210 và 41.63% của 2000 không phải số nguyên mẫu; chạy thử 210 mẫu cũng không ra |
+| Fused = lần chạy tốt nhất, ACC và NMI lấy từ hai lần chạy khác nhau | Khớp ở 90 seed (max 0.8146 / 0.6173) |
+| Fused = lần chạy tốt nhất, ACC và NMI cùng một lần chạy | Chưa đạt: 0/90, gần nhất thiếu 0.9 điểm ACC |
+| Fused = checkpoint tốt nhất chọn bằng nhãn trong lúc train | Chưa thử trên mô hình Fig. 2 head (mới thử trên S2: chỉ lệch vài phần mười điểm) |
+| Fused nhánh full-batch, nhiều seed hơn | Chưa thử quá 10 seed |
+| View2 theo đúng Fig. 2 cho ra dòng View2 của paper | Bác bỏ: 0/90, max NMI 0.31 so với 0.51. Fig. 2 là ví dụ cho dữ liệu air-pollution 13 chiều |
+| View2 cho text có kiến trúc khác Fig. 2 (bottleneck thật, lớp rộng) | Đạt dòng View2 theo từng seed ở vài biến thể, nhưng fused vẫn bằng View1 |
+| Fusion có cân bằng thang đo hai view (RMS, z-score) | Hậu kiểm một lần (seed 42): 0.8232 / 0.6084. Cân bằng ngay khi train (`..._l2norm_average_v1`, seed 42) thì hỏng: 0.5334 / 0.3302. Không có trong paper |
+| Loss tái tạo tính trên trung bình hai output (đọc Fig. 1 theo nghĩa đen) | Code xong 2026-12-08, chưa chạy (xem "Kịch bản output-average"); hậu kiểm K-Means trên output trung bình cho 0.5473 / 0.4351 |
+| Dữ liệu, chuẩn hoá input, cách tính NMI, purity, Eq. 11 nghĩa đen, bỏ L1, concat | Đã bác bỏ (mục 3 và `MVDEC_HYPOTHESIS_TESTS_2026-10-24.md`) |
+
+### Run F và Run T (đẩy lên Kaggle 2026-12-08 khoảng 10:30, chưa có kết quả)
+
+Cả bốn kernel ghim commit `ceaf321` (không sửa code) và bật `MVDEC_LABEL_TRAJECTORY_LOG`, nên mỗi seed có thêm
+ACC / NMI ở từng lần refresh K-Means (`trajectory/*.jsonl`, `trajectory_summary.csv`).
+
+| Run | Kernel | Nội dung |
+|---|---|---|
+| F1 | `datnguyends/mvdec-figure2-head-full-batch-s52-91` | Nhánh full-batch, seed 52-91 |
+| F2 | `vandatzz/mvdec-figure2-head-full-batch-s92-131` | Nhánh full-batch, seed 92-131 |
+| F3 | `datnguyends/mvdec-figure2-head-full-batch-s132-171` | Nhánh full-batch, seed 132-171 |
+| T | `vandatzz/mvdec-figure2-head-trajectory-top` | Chạy lại các seed gần paper nhất: Run A (124, 95, 72, 74, 60, 71, 48, 121, 111, 117, 96, 51), bỏ L1 (48, 42), full-batch (48) |
+
+- Notebook: `notebooks/mvdec_2025_figure2_head_full_batch_reuters_seeds{52_91,92_131,132_171}_kaggle.ipynb` và
+  `notebooks/mvdec_2025_figure2_head_trajectory_top_seeds_reuters_kaggle.ipynb`.
+- Tải kết quả (không tải weight): `kaggle kernels output <kernel> -p artifacts/kaggle_out/<slug> --file-pattern '\.(csv|log|jsonl)$'`.
+- Cách đọc: một seed (F) hoặc một checkpoint (F, T) đạt fused 0.7813 / 0.6141 cùng lúc thì dòng Fused nằm trong
+  phân phối của mô hình. Nếu 130 seed full-batch và 90 seed mini-batch đều không đạt thì kết luận là dòng Fused
+  chỉ khớp theo từng chỉ số.
+
+### Kịch bản output-average (code xong 2026-12-08, chưa commit, chưa chạy)
+
+Ý tưởng: Fig. 1 và Sec. 3.2 nói lấy trung bình "outputs" của hai model. Nếu tác giả lấy trung bình cả vector
+`[latent, reconstruction]` của hai view rồi giữ nguyên loss của code DEKM, thì loss tái tạo tính trên
+reconstruction trung bình và hai view pretrain chung trong một model. Đây là cách sửa ít dòng nhất từ code DEKM.
+Eq. 5 thì ghi mỗi view một loss riêng, nên đây là chỗ text và công thức mâu thuẫn.
+
+- `mvdec_2025_view2_direct_23_split_output_average_v1`: Run A, đổi đúng một thiết lập (`reconstruction_target`).
+- `mvdec_2025_view2_direct_23_split_output_average_no_l1_v1`: thêm bỏ L1 khi refinement (vòng lặp DEKM thuần).
+- Code: `src/pipeline/mvdec_contract.py` (2 ID, 2 hằng `RECONSTRUCTION_TARGET_*`);
+  `src/representation_learning/MVDEC_dense.py` (field `reconstruction_target`, `train_base_output_average`,
+  nhánh trong `release_reconstruction_greedy_losses`, đăng ký protocol). Manifest của protocol cũ không đổi.
+- Test mới: `tests/test_mvdec_losses.py` (loss trên output trung bình; pretrain chung lưu được weight hai view),
+  `tests/test_mvdec_preprocessing.py::test_direct_joint_head_output_average_arms_change_only_reconstruction`.
+- Đã kiểm: 336 test MvDEC pass trên máy local. **Chưa kiểm:** chưa chạy protocol từ đầu đến cuối (máy local
+  không có file REUTERS).
+- Notebook: `notebooks/mvdec_2025_figure2_head_output_average_reuters_seeds42_51_kaggle.ipynb`, seed 42-51 cho
+  cả hai nhánh. `PINNED_COMMIT` đang trống: commit + push code rồi điền hash trước khi đẩy lên Kaggle.
+
+## 7. Quy ước cần biết
 
 - Chủ repo yêu cầu: không chạy run / job, không sửa code khi chưa được cho phép. Hỏi trước.
 - Quy tắc chung của repo là "paper nói sao nghe vậy". Hai run trên đi theo **Fig. 2 và code DEKM** thay

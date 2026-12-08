@@ -211,3 +211,77 @@ def test_selected_dimension_only_has_zero_gradient_elsewhere(
     ]
     np.testing.assert_allclose(gradient[:, nonselected_positions], 0.0)
     assert np.any(gradient[:, selected_position] != 0.0)
+
+
+def test_release_refinement_output_average_reconstructs_the_mean_output(monkeypatch):
+    tensorflow, mvdec = _load_mvdec(monkeypatch)
+    monkeypatch.setattr(mvdec, "input_shape", 2)
+    monkeypatch.setattr(mvdec, "hidden_units", 1)
+    x_batch = tensorflow.zeros((2, 2))
+    y_pred1 = tensorflow.Variable([[10.0, 1.0, 2.0], [20.0, 3.0, 4.0]])
+    y_pred2 = tensorflow.Variable([[30.0, 2.0, 1.0], [40.0, 4.0, 3.0]])
+    y_true_cluster = tensorflow.zeros((2, 1))
+    y_pred_cluster = tensorflow.Variable([[1.0], [2.0]])
+
+    with tensorflow.GradientTape() as tape:
+        total_loss, reconstruction_loss, greedy_loss = (
+            mvdec.release_reconstruction_greedy_losses(
+                x_batch,
+                y_pred1,
+                y_pred2,
+                y_true_cluster,
+                y_pred_cluster,
+                reconstruction_weight=1.0,
+                greedy_weight=1.0,
+                reconstruction_target=mvdec.RECONSTRUCTION_TARGET_OUTPUT_AVERAGE,
+            )
+        )
+    view1_gradient, view2_gradient = tape.gradient(total_loss, [y_pred1, y_pred2])
+
+    # Mean reconstruction is [[1.5, 1.5], [3.5, 3.5]] against a zero input.
+    np.testing.assert_allclose(reconstruction_loss.numpy(), [2.25, 12.25])
+    np.testing.assert_allclose(total_loss.numpy(), [3.25, 16.25])
+    np.testing.assert_allclose(greedy_loss.numpy(), [1.0, 4.0])
+    np.testing.assert_allclose(view1_gradient.numpy(), view2_gradient.numpy())
+    np.testing.assert_allclose(view1_gradient[:, :1].numpy(), 0.0)
+    assert np.all(view1_gradient[:, 1:].numpy() != 0.0)
+
+
+def test_output_average_pretraining_trains_and_saves_both_views(monkeypatch, tmp_path):
+    tensorflow, mvdec = _load_mvdec(monkeypatch)
+    monkeypatch.setattr(mvdec, "input_shape", 16)
+    monkeypatch.setattr(mvdec, "hidden_units", 4)
+    monkeypatch.setattr(mvdec, "view2_base_units", 8)
+    monkeypatch.setattr(mvdec, "view1_filters", [8, 8])
+    monkeypatch.setattr(mvdec, "pretrain_epochs", 1)
+    monkeypatch.setattr(mvdec, "pretrain_batch_size", 4)
+    protocol = mvdec.PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_PROTOCOL
+    x = np.random.default_rng(0).random((8, 16)).astype("float32")
+    view1_path = tmp_path / "view1.weights.h5"
+    view2_path = tmp_path / "view2.weights.h5"
+    tensorflow.keras.utils.set_random_seed(0)
+    untrained = [
+        mvdec.model_view1(load_weights=False).get_weights(),
+        mvdec.model_view2(
+            load_weights=False, architecture_id=protocol.view2_architecture_id
+        ).get_weights(),
+    ]
+
+    tensorflow.keras.utils.set_random_seed(0)
+    mvdec.train_base_output_average(
+        mvdec.make_pretraining_dataset(x, 0, protocol=protocol),
+        view1_weights_path=view1_path,
+        view2_weights_path=view2_path,
+        protocol=protocol,
+    )
+
+    trained = [
+        mvdec.model_view1(weights_path=view1_path).get_weights(),
+        mvdec.model_view2(
+            weights_path=view2_path, architecture_id=protocol.view2_architecture_id
+        ).get_weights(),
+    ]
+    for before, after in zip(untrained, trained, strict=True):
+        assert any(
+            not np.allclose(b, a) for b, a in zip(before, after, strict=True)
+        )

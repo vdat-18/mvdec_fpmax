@@ -218,6 +218,17 @@ PUBLIC_DIRECT_JOINT_HEAD_NO_L1_PROTOCOL_ID = "mvdec_2025_view2_direct_23_split_n
 PUBLIC_DIRECT_JOINT_HEAD_FULL_BATCH_PROTOCOL_ID = (
     "mvdec_2025_view2_direct_23_split_full_batch_v1"
 )
+# Run A with the reconstruction loss taken on the average of the two full view
+# outputs: the smallest change to the DEKM release code that averages "their
+# outputs" (MvDEC Fig. 1 and Sec. 3.2).
+PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_PROTOCOL_ID = (
+    "mvdec_2025_view2_direct_23_split_output_average_v1"
+)
+PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_NO_L1_PROTOCOL_ID = (
+    "mvdec_2025_view2_direct_23_split_output_average_no_l1_v1"
+)
+RECONSTRUCTION_TARGET_PER_VIEW = "per_view_reconstruction"
+RECONSTRUCTION_TARGET_OUTPUT_AVERAGE = "figure1_output_average_reconstruction"
 MIN_REFINEMENT_ALT_KMEANS_REFRESH_INTERVAL = 50
 MIN_REFINEMENT_LOW_REFINEMENT_LEARNING_RATE = 1e-4
 # Sample counts as printed in MvDEC Table 1 (REUTERS-10K and 20NEWS rows disagree
