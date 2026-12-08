@@ -169,6 +169,60 @@ def test_view2_direct_joint_head_matches_figure_output(monkeypatch):
     assert float(tensorflow.linalg.norm(reconstruction_gradient)) > 0.0
 
 
+@pytest.mark.parametrize("post_skip", [False, True])
+def test_dekm_width_view2_mirrors_view1_with_skips(monkeypatch, post_skip):
+    tensorflow = pytest.importorskip("tensorflow")
+    representation_dir = (
+        Path(__file__).resolve().parents[1] / "src" / "representation_learning"
+    )
+    monkeypatch.syspath_prepend(str(representation_dir))
+    mvdec = importlib.import_module("MVDEC_dense")
+    monkeypatch.setattr(mvdec, "input_shape", 20)
+    monkeypatch.setattr(mvdec, "hidden_units", 3)
+    monkeypatch.setattr(mvdec, "view1_filters", [5, 6, 7])
+    architecture_id = (
+        mvdec.VIEW2_DEKM_WIDTH_POST_SKIP_ARCHITECTURE_ID
+        if post_skip
+        else mvdec.VIEW2_DEKM_WIDTH_BOTTLENECK_ARCHITECTURE_ID
+    )
+
+    model = mvdec.model_view2(load_weights=False, architecture_id=architecture_id)
+    dense_units = [
+        layer.units
+        for layer in model.layers
+        if isinstance(layer, tensorflow.keras.layers.Dense)
+    ]
+    concat_widths = [
+        int(layer.output.shape[-1])
+        for layer in model.layers
+        if isinstance(layer, tensorflow.keras.layers.Concatenate)
+    ]
+    latent = model.get_layer("view2_latent")
+    reconstruction = model.get_layer("view2_reconstruction")
+
+    if post_skip:
+        assert dense_units == [5, 6, 7, 7, 6, 5, 3, 20]
+        assert latent.input.shape[-1] == 10
+        assert reconstruction.input.shape[-1] == 3
+    else:
+        assert dense_units == [5, 6, 7, 3, 7, 6, 5, 20]
+        assert latent.input.shape[-1] == 7
+        assert reconstruction.input.shape[-1] == 10
+    assert concat_widths == [14, 12, 10, 23]
+    assert model.output_shape == (None, 23)
+    assert latent.activation.__name__ == "linear"
+
+    inputs = tensorflow.ones((4, 20), dtype=tensorflow.float32)
+    with tensorflow.GradientTape() as tape:
+        outputs = model(inputs)
+        loss = tensorflow.reduce_mean(mvdec.release_loss_train_base(inputs, outputs))
+    latent_gradient = tape.gradient(loss, latent.kernel)
+    assert mvdec.latent_embedding(outputs).shape == (4, 3)
+    assert mvdec.reconstruction_output(outputs).shape == (4, 20)
+    # Pretraining shapes the latent through the reconstruction loss in both variants.
+    assert float(tensorflow.linalg.norm(latent_gradient)) > 0.0
+
+
 def test_even_columns_view2_ignores_odd_input_columns(monkeypatch):
     np = pytest.importorskip("numpy")
     pytest.importorskip("tensorflow")

@@ -24,7 +24,6 @@ from pipeline.dekm_checkpoint import (
     validate_dekm_f_view1_checkpoint,
 )
 from pipeline.external_metrics import ExternalMetrics, compute_external_metrics
-from pipeline.mvdec_trajectory import record_checkpoint, trajectory_path
 from pipeline.mvdec_calibration import (
     CENTERED_RMS_CALIBRATION_CLAIM_SCOPE,
     CENTERED_RMS_CALIBRATION_METHOD,
@@ -48,35 +47,11 @@ from pipeline.mvdec_contract import (
     EQUATION11_SMALLEST_SELECTED_ONLY_PROTOCOL_ID,
     FROZEN_DEKM_F_VIEW1_RELEASE_L2_PROTOCOL_ID,
     FUSION_ENCODER_AVERAGE,
-    FUSION_ENCODER_CONCATENATION,
     FUSION_ENCODER_CENTERED_RMS_CALIBRATED_AVERAGE,
+    FUSION_ENCODER_CONCATENATION,
     FUSION_ENCODER_L2_NORMALIZED_AVERAGE,
     FUSION_ENCODER_L2_NORMALIZED_CONCATENATION,
     IMPORTED_DEKM_F_VIEW1_JOINT_EQ11_RELEASE_L2_PROTOCOL_ID,
-    MIN_REFINEMENT_ALIGNED_VIEW1_PROTOCOL_ID,
-    MIN_REFINEMENT_FROZEN_VIEW1_PROTOCOL_ID,
-    MIN_REFINEMENT_JOINT_VIEW1_PROTOCOL_ID,
-    MIN_REFINEMENT_SCRATCH_CONCAT_PROTOCOL_ID,
-    MIN_REFINEMENT_SCRATCH_L2_CONCAT_PROTOCOL_ID,
-    MIN_REFINEMENT_SCRATCH_PAPER_RMS_PROTOCOL_ID,
-    MIN_REFINEMENT_SCRATCH_PROTOCOL_ID,
-    MIN_REFINEMENT_SCRATCH_TABLE1_SUBSET_PROTOCOL_ID,
-    MIN_REFINEMENT_SCRATCH_MINIBATCH_PROTOCOL_ID,
-    MIN_REFINEMENT_SCRATCH_NO_L1_PROTOCOL_ID,
-    MIN_REFINEMENT_SCRATCH_L1_TENTH_PROTOCOL_ID,
-    MIN_REFINEMENT_FROZEN_VIEW1_L2_CONCAT_PROTOCOL_ID,
-    MIN_REFINEMENT_FROZEN_VIEW1_L4_ONLY_PROTOCOL_ID,
-    MIN_REFINEMENT_FROZEN_VIEW1_LOSS_TENTH_PROTOCOL_ID,
-    MIN_REFINEMENT_FROZEN_VIEW1_REFRESH_50_PROTOCOL_ID,
-    MIN_REFINEMENT_FROZEN_VIEW1_REFINE_LR_1E4_PROTOCOL_ID,
-    MIN_REFINEMENT_ALT_KMEANS_REFRESH_INTERVAL,
-    MIN_REFINEMENT_LOW_REFINEMENT_LEARNING_RATE,
-    MIN_REFINEMENT_EVEN_COLUMNS_PROTOCOL_ID,
-    MIN_REFINEMENT_WIDE_VIEW2_BASE_UNITS,
-    MIN_REFINEMENT_WIDE_VIEW2_PROTOCOL_ID,
-    MIN_REFINEMENT_TRAINING_STEPS,
-    MVDEC_TABLE1_SAMPLE_COUNTS,
-    SEED42_CHECKPOINT_SEED_SWEEP_PROTOCOL_IDS,
     INDEPENDENT_DEKM_FIGURE2_HEAD_VIEW2_SEED_SWEEP_PROTOCOL_ID,
     INDEPENDENT_DEKM_VIEW2_PROTOCOL_ID,
     INDEPENDENT_DEKM_VIEW2_PROTOCOL_IDS,
@@ -86,9 +61,34 @@ from pipeline.mvdec_contract import (
     LEGACY_SCALED_CENTERED_SCALE_MATCHED_ALIGNMENT_FULL_BATCH_PROTOCOL_ID,
     LEGACY_SCALED_WEAK_ALIGNMENT_FULL_BATCH_PROTOCOL_ID,
     LITERAL_EQUATION11_PROTOCOL_ID,
+    MIN_REFINEMENT_ALIGNED_VIEW1_PROTOCOL_ID,
+    MIN_REFINEMENT_ALT_KMEANS_REFRESH_INTERVAL,
+    MIN_REFINEMENT_EVEN_COLUMNS_PROTOCOL_ID,
+    MIN_REFINEMENT_FROZEN_VIEW1_L2_CONCAT_PROTOCOL_ID,
+    MIN_REFINEMENT_FROZEN_VIEW1_L4_ONLY_PROTOCOL_ID,
+    MIN_REFINEMENT_FROZEN_VIEW1_LOSS_TENTH_PROTOCOL_ID,
+    MIN_REFINEMENT_FROZEN_VIEW1_PROTOCOL_ID,
+    MIN_REFINEMENT_FROZEN_VIEW1_REFINE_LR_1E4_PROTOCOL_ID,
+    MIN_REFINEMENT_FROZEN_VIEW1_REFRESH_50_PROTOCOL_ID,
+    MIN_REFINEMENT_JOINT_VIEW1_PROTOCOL_ID,
+    MIN_REFINEMENT_LOW_REFINEMENT_LEARNING_RATE,
+    MIN_REFINEMENT_SCRATCH_CONCAT_PROTOCOL_ID,
+    MIN_REFINEMENT_SCRATCH_L1_TENTH_PROTOCOL_ID,
+    MIN_REFINEMENT_SCRATCH_L2_CONCAT_PROTOCOL_ID,
+    MIN_REFINEMENT_SCRATCH_MINIBATCH_PROTOCOL_ID,
+    MIN_REFINEMENT_SCRATCH_NO_L1_PROTOCOL_ID,
+    MIN_REFINEMENT_SCRATCH_PAPER_RMS_PROTOCOL_ID,
+    MIN_REFINEMENT_SCRATCH_PROTOCOL_ID,
+    MIN_REFINEMENT_SCRATCH_TABLE1_SUBSET_PROTOCOL_ID,
+    MIN_REFINEMENT_TRAINING_STEPS,
+    MIN_REFINEMENT_WIDE_VIEW2_BASE_UNITS,
+    MIN_REFINEMENT_WIDE_VIEW2_PROTOCOL_ID,
+    MVDEC_TABLE1_SAMPLE_COUNTS,
     PAPER_INFORMED_FULL_BATCH_PROTOCOL_ID,
     PAPER_RESOLVED_FULL_BATCH_PROTOCOL_ID,
     PAPER_RESOLVED_RELEASE_L2_FULL_BATCH_PROTOCOL_ID,
+    PUBLIC_DEKM_WIDTH_BOTTLENECK_PROTOCOL_ID,
+    PUBLIC_DEKM_WIDTH_POST_SKIP_PROTOCOL_ID,
     PUBLIC_DIRECT_JOINT_HEAD_FULL_BATCH_PROTOCOL_ID,
     PUBLIC_DIRECT_JOINT_HEAD_NO_L1_PROTOCOL_ID,
     PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_NO_L1_PROTOCOL_ID,
@@ -99,14 +99,17 @@ from pipeline.mvdec_contract import (
     REFINEMENT_PROGRESS_UNIT_KMEANS_REFRESH_WINDOWS,
     REFINEMENT_REPRESENTATION_FUSED,
     REFINEMENT_REPRESENTATION_VIEW2,
+    SEED42_CHECKPOINT_SEED_SWEEP_PROTOCOL_IDS,
     VIEW1_INITIALIZATION_IMPORTED_DEKM_F,
     VIEW1_INITIALIZATION_PRETRAINED_MVDEC,
     VIEW1_REFINEMENT_FROZEN_DEKM_F,
     VIEW1_REFINEMENT_JOINT,
     VIEW2_ARCHITECTURE_ID,
+    VIEW2_DEKM_WIDTH_BOTTLENECK_ARCHITECTURE_ID,
+    VIEW2_DEKM_WIDTH_POST_SKIP_ARCHITECTURE_ID,
     VIEW2_DIRECT_JOINT_HEAD_ARCHITECTURE_ID,
-    VIEW2_EVEN_COLUMNS_ARCHITECTURE_ID,
     VIEW2_ENCODER_BOTTLENECK_ARCHITECTURE_ID,
+    VIEW2_EVEN_COLUMNS_ARCHITECTURE_ID,
     VIEW_INPUT_CONTRACT,
     balanced_batch_count,
     representation_metric_semantics,
@@ -127,6 +130,7 @@ from pipeline.mvdec_runs import (
     resolve_training_commit,
     write_run_manifest,
 )
+from pipeline.mvdec_trajectory import record_checkpoint, trajectory_path
 from pipeline.public_artifacts import (
     PUBLIC_ARTIFACT_SCHEMA_VERSION,
     public_assignment_frame,
@@ -187,6 +191,8 @@ PUBLIC_REPRODUCTION_PROTOCOL_IDS = frozenset(
         PUBLIC_DIRECT_JOINT_HEAD_FULL_BATCH_PROTOCOL_ID,
         PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_PROTOCOL_ID,
         PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_NO_L1_PROTOCOL_ID,
+        PUBLIC_DEKM_WIDTH_BOTTLENECK_PROTOCOL_ID,
+        PUBLIC_DEKM_WIDTH_POST_SKIP_PROTOCOL_ID,
         *ALIGNED_BALANCED_PROTOCOL_IDS,
         *EQUATION11_PROTOCOL_IDS,
         *INDEPENDENT_DEKM_VIEW2_PROTOCOL_IDS,
@@ -207,6 +213,8 @@ PROTOCOL_IDS = (
     PUBLIC_DIRECT_JOINT_HEAD_FULL_BATCH_PROTOCOL_ID,
     PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_PROTOCOL_ID,
     PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_NO_L1_PROTOCOL_ID,
+    PUBLIC_DEKM_WIDTH_BOTTLENECK_PROTOCOL_ID,
+    PUBLIC_DEKM_WIDTH_POST_SKIP_PROTOCOL_ID,
     LITERAL_EQUATION11_PROTOCOL_ID,
     EQUATION11_SMALLEST_FROZEN_PROTOCOL_ID,
     EQUATION11_LARGEST_SELECTED_ONLY_PROTOCOL_ID,
@@ -874,6 +882,40 @@ PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_NO_L1_PROTOCOL = replace(
         "release loop; not an exact-paper reproduction"
     ),
     reconstruction_weight=0.0,
+)
+
+DEKM_WIDTH_VIEW2_PROVENANCE = (
+    (
+        "view2_architecture",
+        "cross_paper_inference",
+        "Fig. 2 shows View2 for the 13-feature air-pollution example only. For "
+        "text, Table 2's View2 rows sit next to DEKM (20NEWS 40.86 vs 41.08 ACC, "
+        "RCV1 62.35 vs 62.12), so View2 is built at the DEKM text widths with "
+        "U-Net skips.",
+    ),
+)
+
+PUBLIC_DEKM_WIDTH_BOTTLENECK_PROTOCOL = replace(
+    PUBLIC_DIRECT_JOINT_HEAD_PROTOCOL,
+    protocol_id=PUBLIC_DEKM_WIDTH_BOTTLENECK_PROTOCOL_ID,
+    claim_scope=(
+        "Controlled diagnostic: Run A with View2 replaced by a DEKM-width U-Net "
+        "whose latent is the encoder bottleneck; not an exact-paper reproduction"
+    ),
+    architecture_source="DEKM-width dense U-Net, latent at the encoder bottleneck",
+    view2_architecture_id=VIEW2_DEKM_WIDTH_BOTTLENECK_ARCHITECTURE_ID,
+    decision_provenance=DEKM_WIDTH_VIEW2_PROVENANCE,
+)
+
+PUBLIC_DEKM_WIDTH_POST_SKIP_PROTOCOL = replace(
+    PUBLIC_DEKM_WIDTH_BOTTLENECK_PROTOCOL,
+    protocol_id=PUBLIC_DEKM_WIDTH_POST_SKIP_PROTOCOL_ID,
+    claim_scope=(
+        "Controlled diagnostic: Run A with View2 replaced by a DEKM-width U-Net "
+        "whose latent follows the last skip; not an exact-paper reproduction"
+    ),
+    architecture_source="DEKM-width dense U-Net, latent after the last skip",
+    view2_architecture_id=VIEW2_DEKM_WIDTH_POST_SKIP_ARCHITECTURE_ID,
 )
 
 
@@ -1858,6 +1900,8 @@ PUBLIC_PROTOCOLS = {
     PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_NO_L1_PROTOCOL_ID: (
         PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_NO_L1_PROTOCOL
     ),
+    PUBLIC_DEKM_WIDTH_BOTTLENECK_PROTOCOL_ID: PUBLIC_DEKM_WIDTH_BOTTLENECK_PROTOCOL,
+    PUBLIC_DEKM_WIDTH_POST_SKIP_PROTOCOL_ID: PUBLIC_DEKM_WIDTH_POST_SKIP_PROTOCOL,
     LITERAL_EQUATION11_PROTOCOL_ID: LITERAL_EQUATION11_PROTOCOL,
     EQUATION11_SMALLEST_FROZEN_PROTOCOL_ID: (EQUATION11_SMALLEST_FROZEN_PROTOCOL),
     EQUATION11_LARGEST_SELECTED_ONLY_PROTOCOL_ID: (
@@ -2559,6 +2603,10 @@ def protocol_method_name(protocol: MvdecProtocol) -> str:
         return (
             "MvDEC-2025-View2-direct-joint-head-output-average-no-L1-diagnostic"
         )
+    if protocol.protocol_id == PUBLIC_DEKM_WIDTH_BOTTLENECK_PROTOCOL_ID:
+        return "MvDEC-2025-View2-DEKM-width-UNet-bottleneck-diagnostic"
+    if protocol.protocol_id == PUBLIC_DEKM_WIDTH_POST_SKIP_PROTOCOL_ID:
+        return "MvDEC-2025-View2-DEKM-width-UNet-post-skip-diagnostic"
     if protocol.protocol_id == LITERAL_EQUATION11_PROTOCOL_ID:
         return "MvDEC-2025-Eq11-literal"
     if protocol.protocol_id == PAPER_RESOLVED_FULL_BATCH_PROTOCOL_ID:
@@ -3861,6 +3909,9 @@ def model_view2(
 ):
     """Build View2 according to the immutable protocol architecture identity."""
 
+    if architecture_id in DEKM_WIDTH_VIEW2_ARCHITECTURE_IDS:
+        model = dekm_width_unet_view2(architecture_id)
+        return _load_view2_weights(model, load_weights, weights_path)
     if architecture_id not in {
         VIEW2_ARCHITECTURE_ID,
         VIEW2_EVEN_COLUMNS_ARCHITECTURE_ID,
@@ -3951,6 +4002,62 @@ def model_view2(
         )(reconstruction_input)
         output = layers.Concatenate(name="view2_output")([h, y])
     model = Model(inputs=input, outputs=output)
+    return _load_view2_weights(model, load_weights, weights_path)
+
+
+DEKM_WIDTH_VIEW2_ARCHITECTURE_IDS = frozenset(
+    {
+        VIEW2_DEKM_WIDTH_BOTTLENECK_ARCHITECTURE_ID,
+        VIEW2_DEKM_WIDTH_POST_SKIP_ARCHITECTURE_ID,
+    }
+)
+
+
+def dekm_width_unet_view2(architecture_id):
+    """Build a U-Net View2 at the View1 (DEKM) widths, output ``[h, x_hat]``.
+
+    The encoder repeats View1's hidden widths (500-500-2000 for text); the
+    decoder mirrors them and concatenates each encoder layer back in. The
+    bottleneck variant puts the linear latent between encoder and decoder, as
+    DEKM does; the post-skip variant puts it after the last skip, so the
+    reconstruction must pass through it.
+    """
+
+    init = "glorot_uniform"
+    activation = "relu"
+    input = layers.Input(shape=(input_shape,))
+    x = input
+    skips = []
+    for width in view1_filters:
+        x = layers.Dense(width, activation=activation, kernel_initializer=init)(x)
+        skips.append(x)
+    post_skip = architecture_id == VIEW2_DEKM_WIDTH_POST_SKIP_ARCHITECTURE_ID
+    latent_layer = layers.Dense(
+        hidden_units,
+        activation="linear",
+        kernel_initializer=init,
+        name="view2_latent",
+    )
+    if not post_skip:
+        h = latent_layer(x)
+        x = h
+    for width, skip in zip(reversed(view1_filters), reversed(skips), strict=True):
+        x = layers.Dense(width, activation=activation, kernel_initializer=init)(x)
+        x = layers.Concatenate()([x, skip])
+    if post_skip:
+        h = latent_layer(x)
+        x = h
+    y = layers.Dense(
+        input_shape,
+        activation="linear",
+        kernel_initializer=init,
+        name="view2_reconstruction",
+    )(x)
+    output = layers.Concatenate(name="view2_output")([h, y])
+    return Model(inputs=input, outputs=output)
+
+
+def _load_view2_weights(model, load_weights, weights_path):
     if load_weights:
         path = (
             Path(weights_path)

@@ -1831,6 +1831,45 @@ def test_direct_joint_head_output_average_arms_change_only_reconstruction(monkey
         )
 
 
+def test_dekm_width_view2_arms_change_only_view2_architecture(monkeypatch):
+    mvdec = _load_mvdec(monkeypatch)
+    base = mvdec.PUBLIC_DIRECT_JOINT_HEAD_PROTOCOL
+    arms = {
+        mvdec.PUBLIC_DEKM_WIDTH_BOTTLENECK_PROTOCOL_ID: (
+            "MvDEC-2025-View2-DEKM-width-UNet-bottleneck-diagnostic",
+            mvdec.VIEW2_DEKM_WIDTH_BOTTLENECK_ARCHITECTURE_ID,
+        ),
+        mvdec.PUBLIC_DEKM_WIDTH_POST_SKIP_PROTOCOL_ID: (
+            "MvDEC-2025-View2-DEKM-width-UNet-post-skip-diagnostic",
+            mvdec.VIEW2_DEKM_WIDTH_POST_SKIP_ARCHITECTURE_ID,
+        ),
+    }
+    ignored = {"protocol_id", "claim_scope", "decision_provenance"}
+    for protocol_id, (method_name, architecture_id) in arms.items():
+        protocol = mvdec.resolve_mvdec_protocol(
+            protocol_id,
+            kmeans_weight=0.0,
+            greedy_weight=1.0,
+            eigen_direction="largest",
+            target_mode="frozen_snapshot",
+        )
+
+        assert protocol is mvdec.PUBLIC_PROTOCOLS[protocol_id]
+        assert protocol_id in mvdec.PROTOCOL_IDS
+        assert mvdec.protocol_method_name(protocol) == method_name
+        assert protocol.claim_scope.startswith("Controlled diagnostic")
+        assert protocol.decision_provenance
+        differing = {
+            field
+            for field in vars(base)
+            if field not in ignored
+            and getattr(protocol, field) != getattr(base, field)
+        }
+        assert differing == {"architecture_source", "view2_architecture_id"}
+        assert protocol.view2_architecture_id == architecture_id
+        mvdec.validate_protocol_dataset_scope(protocol, "REUTERS")
+
+
 def test_release_batch_order_and_dynamic_kmeans_restarts(monkeypatch):
     mvdec = _load_mvdec(monkeypatch)
 

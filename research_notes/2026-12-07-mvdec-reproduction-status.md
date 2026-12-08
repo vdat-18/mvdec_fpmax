@@ -249,7 +249,7 @@ ACC / NMI ở từng lần refresh K-Means (`trajectory/*.jsonl`, `trajectory_su
   phân phối của mô hình. Nếu 130 seed full-batch và 90 seed mini-batch đều không đạt thì kết luận là dòng Fused
   chỉ khớp theo từng chỉ số.
 
-### Kịch bản output-average (Run G: code commit `4ec495b`, đẩy lên Kaggle 2026-12-08, chưa có kết quả)
+### Kịch bản output-average (Run G: code commit `4ec495b`; chờ slot GPU trên Kaggle, chưa có kết quả)
 
 Ý tưởng: Fig. 1 và Sec. 3.2 nói lấy trung bình "outputs" của hai model. Nếu tác giả lấy trung bình cả vector
 `[latent, reconstruction]` của hai view rồi giữ nguyên loss của code DEKM, thì loss tái tạo tính trên
@@ -268,6 +268,40 @@ Eq. 5 thì ghi mỗi view một loss riêng, nên đây là chỗ text và công
 - Notebook: `notebooks/mvdec_2025_figure2_head_output_average_reuters_seeds42_51_kaggle.ipynb`, seed 42-51 cho
   cả hai nhánh. Ghim commit `4ec495b`. Kernel `vandatzz/mvdec-figure2-head-output-average`; tải kết quả về
   `artifacts/kaggle_out/mvdec-figure2-head-output-average` như Run F.
+
+### Kịch bản View2 cỡ DEKM (code xong 2026-12-08, chưa commit, chưa chạy)
+
+Ý tưởng: Fig. 2 vẽ View2 cho dữ liệu air-pollution 13 chiều. Với text, dòng View2 của Table 2 gần bằng DEKM
+(20NEWS 40.86 so với 41.08, RCV1 62.35 so với 62.12), nên View2 cho text có thể là U-Net cùng độ rộng DEKM
+(500-500-2000, mỗi lớp encoder có một skip sang decoder) thay vì khung 64-1024 của Fig. 2.
+
+- `mvdec_2025_view2_dekm_width_unet_bottleneck_v1`: latent nằm giữa encoder và decoder, như DEKM. Rủi ro: skip
+  có thể đi vòng qua latent (bản bottleneck với khung Fig. 2 từng cho View2 NMI 0.10).
+- `mvdec_2025_view2_dekm_width_unet_post_skip_v1`: latent nằm sau skip cuối, reconstruction phải đi qua latent.
+  Cùng kiểu với bản stem 256 từng đạt dòng View2 ở seed 42.
+- Ngoài kiến trúc View2, mọi thiết lập giống Run A. Độ rộng lấy từ `view1_filters`.
+- Code: `src/pipeline/mvdec_contract.py` (2 ID kiến trúc, 2 ID protocol); `src/representation_learning/MVDEC_dense.py`
+  (`dekm_width_unet_view2`, `_load_view2_weights`, 2 protocol). Không thêm vào loader `src/pipeline/data.py`
+  (giống Run D; notebook đọc kết quả từ log).
+- Test mới: `tests/test_mvdec_architecture.py::test_dekm_width_view2_mirrors_view1_with_skips`,
+  `tests/test_mvdec_preprocessing.py::test_dekm_width_view2_arms_change_only_view2_architecture`.
+- Notebook: `notebooks/mvdec_2025_dekm_width_view2_reuters_seeds42_51_kaggle.ipynb` (kernel dự kiến
+  `datnguyends/mvdec-dekm-width-view2`), seed 42-51 cho cả hai nhánh. `PINNED_COMMIT` đang trống.
+- Hạn chế: đây là suy đoán từ số liệu, paper không mô tả kiến trúc này. Nếu khớp thì chỉ là một cách dựng cho ra
+  số gần paper, không chứng minh tác giả đã làm vậy. Lần thử stem 256 (View1 đóng băng, seed 42) đã đạt dòng
+  View2 nhưng fused vẫn 0.591, nên khả năng fused đạt paper không cao.
+
+### Script gộp số (2026-12-08)
+
+`scripts/mvdec_table2_seed_pool.py` (logic ở `src/pipeline/mvdec_seed_pool.py`, test `tests/test_mvdec_seed_pool.py`)
+đọc các `per_seed_metrics.csv` và `trajectory_checkpoints.csv`, in bảng theo nhánh (mean / std / max, số seed đạt
+ACC, NMI, cả hai; số seed fused bằng View1), các seed gần dòng Fused nhất, và lưu `per_seed_pooled.csv`,
+`arm_summary.csv`, `trajectory_summary.csv` vào thư mục `--output`. Bằng chứng cuối sẽ lưu ở
+`docs/audit_evidence/mvdec_reuters_2026-12-08/`. Chạy thử trên Run A/C/D/E cho đúng số ở trên (90 seed run_a,
+0 seed đạt cả hai; gần nhất full-batch seed 48 thiếu 0.0053).
+
+Đã kiểm: 344 test MvDEC pass (`tests/test_mvdec_*.py`, `tests/test_data.py`, `tests/test_recluster_mvdec.py`).
+**Chưa kiểm:** chưa chạy hai protocol View2 cỡ DEKM từ đầu đến cuối (máy local không có file REUTERS).
 
 ## 7. Quy ước cần biết
 
