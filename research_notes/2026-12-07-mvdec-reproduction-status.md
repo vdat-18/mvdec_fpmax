@@ -249,7 +249,7 @@ ACC / NMI ở từng lần refresh K-Means (`trajectory/*.jsonl`, `trajectory_su
   phân phối của mô hình. Nếu 130 seed full-batch và 90 seed mini-batch đều không đạt thì kết luận là dòng Fused
   chỉ khớp theo từng chỉ số.
 
-### Kịch bản output-average (code xong 2026-12-08, chưa commit, chưa chạy)
+### Kịch bản output-average (Run G: code commit `4ec495b`, đẩy lên Kaggle 2026-12-08, chưa có kết quả)
 
 Ý tưởng: Fig. 1 và Sec. 3.2 nói lấy trung bình "outputs" của hai model. Nếu tác giả lấy trung bình cả vector
 `[latent, reconstruction]` của hai view rồi giữ nguyên loss của code DEKM, thì loss tái tạo tính trên
@@ -266,7 +266,8 @@ Eq. 5 thì ghi mỗi view một loss riêng, nên đây là chỗ text và công
 - Đã kiểm: 336 test MvDEC pass trên máy local. **Chưa kiểm:** chưa chạy protocol từ đầu đến cuối (máy local
   không có file REUTERS).
 - Notebook: `notebooks/mvdec_2025_figure2_head_output_average_reuters_seeds42_51_kaggle.ipynb`, seed 42-51 cho
-  cả hai nhánh. `PINNED_COMMIT` đang trống: commit + push code rồi điền hash trước khi đẩy lên Kaggle.
+  cả hai nhánh. Ghim commit `4ec495b`. Kernel `vandatzz/mvdec-figure2-head-output-average`; tải kết quả về
+  `artifacts/kaggle_out/mvdec-figure2-head-output-average` như Run F.
 
 ## 7. Quy ước cần biết
 
