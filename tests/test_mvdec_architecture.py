@@ -169,6 +169,38 @@ def test_view2_direct_joint_head_matches_figure_output(monkeypatch):
     assert float(tensorflow.linalg.norm(reconstruction_gradient)) > 0.0
 
 
+def test_dekm_plain_autoencoder_view2_has_no_skips(monkeypatch):
+    tensorflow = pytest.importorskip("tensorflow")
+    representation_dir = (
+        Path(__file__).resolve().parents[1] / "src" / "representation_learning"
+    )
+    monkeypatch.syspath_prepend(str(representation_dir))
+    mvdec = importlib.import_module("MVDEC_dense")
+    monkeypatch.setattr(mvdec, "input_shape", 20)
+    monkeypatch.setattr(mvdec, "hidden_units", 3)
+    monkeypatch.setattr(mvdec, "view1_filters", [5, 6, 7])
+
+    model = mvdec.model_view2(
+        load_weights=False,
+        architecture_id=mvdec.VIEW2_DEKM_PLAIN_AUTOENCODER_ARCHITECTURE_ID,
+    )
+    dense_units = [
+        layer.units
+        for layer in model.layers
+        if isinstance(layer, tensorflow.keras.layers.Dense)
+    ]
+    concat_widths = [
+        int(layer.output.shape[-1])
+        for layer in model.layers
+        if isinstance(layer, tensorflow.keras.layers.Concatenate)
+    ]
+
+    assert dense_units == [5, 6, 7, 3, 7, 6, 5, 20]
+    assert concat_widths == [23]
+    assert model.get_layer("view2_reconstruction").input.shape[-1] == 5
+    assert model.output_shape == (None, 23)
+
+
 @pytest.mark.parametrize("post_skip", [False, True])
 def test_dekm_width_view2_mirrors_view1_with_skips(monkeypatch, post_skip):
     tensorflow = pytest.importorskip("tensorflow")

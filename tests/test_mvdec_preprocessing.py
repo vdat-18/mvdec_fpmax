@@ -1843,6 +1843,10 @@ def test_dekm_width_view2_arms_change_only_view2_architecture(monkeypatch):
             "MvDEC-2025-View2-DEKM-width-UNet-post-skip-diagnostic",
             mvdec.VIEW2_DEKM_WIDTH_POST_SKIP_ARCHITECTURE_ID,
         ),
+        mvdec.PUBLIC_DEKM_PLAIN_AUTOENCODER_PROTOCOL_ID: (
+            "MvDEC-2025-View2-DEKM-plain-autoencoder-diagnostic",
+            mvdec.VIEW2_DEKM_PLAIN_AUTOENCODER_ARCHITECTURE_ID,
+        ),
     }
     ignored = {"protocol_id", "claim_scope", "decision_provenance"}
     for protocol_id, (method_name, architecture_id) in arms.items():

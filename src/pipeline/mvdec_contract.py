@@ -18,13 +18,9 @@ VIEW2_DEKM_WIDTH_BOTTLENECK_ARCHITECTURE_ID = (
 VIEW2_DEKM_WIDTH_POST_SKIP_ARCHITECTURE_ID = (
     "mvdec2025_dekm_width_unet_post_skip_latent_v1"
 )
-# U-Net View2 at the DEKM text widths (View1 encoder widths, mirrored decoder,
-# one skip per encoder layer). Fig. 2 widths are for the 13-feature example.
-VIEW2_DEKM_WIDTH_BOTTLENECK_ARCHITECTURE_ID = (
-    "mvdec2025_dekm_width_unet_bottleneck_latent_v1"
-)
-VIEW2_DEKM_WIDTH_POST_SKIP_ARCHITECTURE_ID = (
-    "mvdec2025_dekm_width_unet_post_skip_latent_v1"
+# The same widths with no skips: a plain DEKM-style autoencoder as View2.
+VIEW2_DEKM_PLAIN_AUTOENCODER_ARCHITECTURE_ID = (
+    "mvdec2025_dekm_plain_autoencoder_v1"
 )
 FUSION_ENCODER_AVERAGE = "mvdec2025_encoder_average"
 FUSION_ENCODER_L2_NORMALIZED_AVERAGE = "mvdec2025_encoder_l2_normalized_average"
@@ -250,12 +246,8 @@ PUBLIC_DEKM_WIDTH_BOTTLENECK_PROTOCOL_ID = (
 PUBLIC_DEKM_WIDTH_POST_SKIP_PROTOCOL_ID = (
     "mvdec_2025_view2_dekm_width_unet_post_skip_v1"
 )
-# Run A with View2 replaced by a DEKM-width U-Net.
-PUBLIC_DEKM_WIDTH_BOTTLENECK_PROTOCOL_ID = (
-    "mvdec_2025_view2_dekm_width_unet_bottleneck_v1"
-)
-PUBLIC_DEKM_WIDTH_POST_SKIP_PROTOCOL_ID = (
-    "mvdec_2025_view2_dekm_width_unet_post_skip_v1"
+PUBLIC_DEKM_PLAIN_AUTOENCODER_PROTOCOL_ID = (
+    "mvdec_2025_view2_dekm_plain_autoencoder_v1"
 )
 RECONSTRUCTION_TARGET_PER_VIEW = "per_view_reconstruction"
 RECONSTRUCTION_TARGET_OUTPUT_AVERAGE = "figure1_output_average_reconstruction"

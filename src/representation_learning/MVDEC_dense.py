@@ -87,6 +87,7 @@ from pipeline.mvdec_contract import (
     PAPER_INFORMED_FULL_BATCH_PROTOCOL_ID,
     PAPER_RESOLVED_FULL_BATCH_PROTOCOL_ID,
     PAPER_RESOLVED_RELEASE_L2_FULL_BATCH_PROTOCOL_ID,
+    PUBLIC_DEKM_PLAIN_AUTOENCODER_PROTOCOL_ID,
     PUBLIC_DEKM_WIDTH_BOTTLENECK_PROTOCOL_ID,
     PUBLIC_DEKM_WIDTH_POST_SKIP_PROTOCOL_ID,
     PUBLIC_DIRECT_JOINT_HEAD_FULL_BATCH_PROTOCOL_ID,
@@ -105,6 +106,7 @@ from pipeline.mvdec_contract import (
     VIEW1_REFINEMENT_FROZEN_DEKM_F,
     VIEW1_REFINEMENT_JOINT,
     VIEW2_ARCHITECTURE_ID,
+    VIEW2_DEKM_PLAIN_AUTOENCODER_ARCHITECTURE_ID,
     VIEW2_DEKM_WIDTH_BOTTLENECK_ARCHITECTURE_ID,
     VIEW2_DEKM_WIDTH_POST_SKIP_ARCHITECTURE_ID,
     VIEW2_DIRECT_JOINT_HEAD_ARCHITECTURE_ID,
@@ -193,6 +195,7 @@ PUBLIC_REPRODUCTION_PROTOCOL_IDS = frozenset(
         PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_NO_L1_PROTOCOL_ID,
         PUBLIC_DEKM_WIDTH_BOTTLENECK_PROTOCOL_ID,
         PUBLIC_DEKM_WIDTH_POST_SKIP_PROTOCOL_ID,
+        PUBLIC_DEKM_PLAIN_AUTOENCODER_PROTOCOL_ID,
         *ALIGNED_BALANCED_PROTOCOL_IDS,
         *EQUATION11_PROTOCOL_IDS,
         *INDEPENDENT_DEKM_VIEW2_PROTOCOL_IDS,
@@ -215,6 +218,7 @@ PROTOCOL_IDS = (
     PUBLIC_DIRECT_JOINT_HEAD_OUTPUT_AVERAGE_NO_L1_PROTOCOL_ID,
     PUBLIC_DEKM_WIDTH_BOTTLENECK_PROTOCOL_ID,
     PUBLIC_DEKM_WIDTH_POST_SKIP_PROTOCOL_ID,
+    PUBLIC_DEKM_PLAIN_AUTOENCODER_PROTOCOL_ID,
     LITERAL_EQUATION11_PROTOCOL_ID,
     EQUATION11_SMALLEST_FROZEN_PROTOCOL_ID,
     EQUATION11_LARGEST_SELECTED_ONLY_PROTOCOL_ID,
@@ -916,6 +920,17 @@ PUBLIC_DEKM_WIDTH_POST_SKIP_PROTOCOL = replace(
     ),
     architecture_source="DEKM-width dense U-Net, latent after the last skip",
     view2_architecture_id=VIEW2_DEKM_WIDTH_POST_SKIP_ARCHITECTURE_ID,
+)
+
+PUBLIC_DEKM_PLAIN_AUTOENCODER_PROTOCOL = replace(
+    PUBLIC_DEKM_WIDTH_BOTTLENECK_PROTOCOL,
+    protocol_id=PUBLIC_DEKM_PLAIN_AUTOENCODER_PROTOCOL_ID,
+    claim_scope=(
+        "Controlled diagnostic: Run A with View2 replaced by a skip-free DEKM "
+        "autoencoder, trained jointly like View1; not an exact-paper reproduction"
+    ),
+    architecture_source="DEKM-width dense autoencoder without skips",
+    view2_architecture_id=VIEW2_DEKM_PLAIN_AUTOENCODER_ARCHITECTURE_ID,
 )
 
 
@@ -1902,6 +1917,7 @@ PUBLIC_PROTOCOLS = {
     ),
     PUBLIC_DEKM_WIDTH_BOTTLENECK_PROTOCOL_ID: PUBLIC_DEKM_WIDTH_BOTTLENECK_PROTOCOL,
     PUBLIC_DEKM_WIDTH_POST_SKIP_PROTOCOL_ID: PUBLIC_DEKM_WIDTH_POST_SKIP_PROTOCOL,
+    PUBLIC_DEKM_PLAIN_AUTOENCODER_PROTOCOL_ID: PUBLIC_DEKM_PLAIN_AUTOENCODER_PROTOCOL,
     LITERAL_EQUATION11_PROTOCOL_ID: LITERAL_EQUATION11_PROTOCOL,
     EQUATION11_SMALLEST_FROZEN_PROTOCOL_ID: (EQUATION11_SMALLEST_FROZEN_PROTOCOL),
     EQUATION11_LARGEST_SELECTED_ONLY_PROTOCOL_ID: (
@@ -2607,6 +2623,8 @@ def protocol_method_name(protocol: MvdecProtocol) -> str:
         return "MvDEC-2025-View2-DEKM-width-UNet-bottleneck-diagnostic"
     if protocol.protocol_id == PUBLIC_DEKM_WIDTH_POST_SKIP_PROTOCOL_ID:
         return "MvDEC-2025-View2-DEKM-width-UNet-post-skip-diagnostic"
+    if protocol.protocol_id == PUBLIC_DEKM_PLAIN_AUTOENCODER_PROTOCOL_ID:
+        return "MvDEC-2025-View2-DEKM-plain-autoencoder-diagnostic"
     if protocol.protocol_id == LITERAL_EQUATION11_PROTOCOL_ID:
         return "MvDEC-2025-Eq11-literal"
     if protocol.protocol_id == PAPER_RESOLVED_FULL_BATCH_PROTOCOL_ID:
@@ -4009,6 +4027,7 @@ DEKM_WIDTH_VIEW2_ARCHITECTURE_IDS = frozenset(
     {
         VIEW2_DEKM_WIDTH_BOTTLENECK_ARCHITECTURE_ID,
         VIEW2_DEKM_WIDTH_POST_SKIP_ARCHITECTURE_ID,
+        VIEW2_DEKM_PLAIN_AUTOENCODER_ARCHITECTURE_ID,
     }
 )
 
@@ -4020,7 +4039,8 @@ def dekm_width_unet_view2(architecture_id):
     decoder mirrors them and concatenates each encoder layer back in. The
     bottleneck variant puts the linear latent between encoder and decoder, as
     DEKM does; the post-skip variant puts it after the last skip, so the
-    reconstruction must pass through it.
+    reconstruction must pass through it. The plain-autoencoder variant drops the
+    skips and is the bottleneck variant without them.
     """
 
     init = "glorot_uniform"
@@ -4031,6 +4051,7 @@ def dekm_width_unet_view2(architecture_id):
     for width in view1_filters:
         x = layers.Dense(width, activation=activation, kernel_initializer=init)(x)
         skips.append(x)
+    skip_free = architecture_id == VIEW2_DEKM_PLAIN_AUTOENCODER_ARCHITECTURE_ID
     post_skip = architecture_id == VIEW2_DEKM_WIDTH_POST_SKIP_ARCHITECTURE_ID
     latent_layer = layers.Dense(
         hidden_units,
@@ -4043,7 +4064,8 @@ def dekm_width_unet_view2(architecture_id):
         x = h
     for width, skip in zip(reversed(view1_filters), reversed(skips), strict=True):
         x = layers.Dense(width, activation=activation, kernel_initializer=init)(x)
-        x = layers.Concatenate()([x, skip])
+        if not skip_free:
+            x = layers.Concatenate()([x, skip])
     if post_skip:
         h = latent_layer(x)
         x = h
