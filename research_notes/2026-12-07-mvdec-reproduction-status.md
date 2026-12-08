@@ -8,18 +8,13 @@ Paper: `docs/2025_Multi-view Deep Embedded Clustering- Exploring a new dimension
 
 ## 1. Kết luận hiện tại
 
-**Verdict tạm (2026-12-08, chờ Run H):** theo văn bản paper, **không reproduce được toàn bộ Table 2** trên REUTERS.
-Đã thử: 90 seed mini-batch (0/90 đạt cả ACC và NMI), 120 seed full-batch (1/120, chỉ seed 138, nơi fused = View1),
-270 checkpoint early-stopping (0), output-average 20 seed / 391 checkpoint (0). Hàng Fused chỉ đạt bởi một seed đuôi.
-Mẫu của paper (View2 ≈ 0.65/0.51, fused > View1) không xuất hiện: View2 luôn ≈ 0.46/0.17 (tối đa 0.63/0.36) và fused = View1 ở 120/120 seed.
-Phần chưa kiểm tra: View2 cỡ DEKM (Run H, `datnguyends/` và `vandatzz/mvdec-dekm-width-view2`, cả hai QUEUED lúc 21:07).
-Bằng chứng gộp: `docs/audit_evidence/mvdec_reuters_2026-12-08/`. Nếu H đạt View2 ≈ 0.51 thì sửa verdict này.
-
-Fused row nhiều khả năng là **một lần chạy tốt của một mô hình gần như bằng DEKM**, không phải
-"View1 cộng lợi ích fusion". Vì vậy tiêu chí thành công nên là: số của paper **nằm trong phân phối
-theo seed** của mô hình dựng lại, không phải khớp một con số.
-
-Đây là suy luận từ bằng chứng ở mục 2. Run 10 seed (mục 5) ủng hộ một phần: ACC nằm trong dải, NMI chưa tới.
+**Verdict (2026-12-09, sau Run H): không reproduce được toàn bộ Table 2 trên REUTERS** bằng bất kỳ cấu hình nào đã thử.
+- 90 seed mini-batch: 0/90 đạt cả ACC và NMI. 120 seed full-batch: 1/120 (seed 138, nơi fused = View1). 270 checkpoint early-stopping: 0. Output-average 20 seed / 391 checkpoint: 0.
+- Run H (View2 cỡ DEKM, 10 seed, mô hình post_skip): View2 tăng lên 0.52/0.31 (tối đa 0.57/0.43), tốt hơn 0.46/0.17 trước đó nhưng vẫn dưới paper (0.65/0.51). Fused chỉ hơn View1 ở 2/10 seed (+0.002), có seed còn kém hơn (-0.03). 0/10 seed đạt hàng Fused. Dạng bottleneck: View2 0.43/0.11, 0/10.
+- Hàng Fused (0.7813/0.6141) chỉ đạt qua seed đuôi 138 (0.8332/0.6266), và đó là hiệu quả của View1, không phải fusion.
+- Mẫu paper (View2 ≈ 0.65/0.51, fused > View1 ≈ +0.017 ACC) không xuất hiện ở bất kỳ cấu hình nào. Tiêu chí "số paper nằm trong phân phối theo seed" cũng chỉ đúng cho hàng Fused ở đuôi phân phối.
+- Bằng chứng gộp: `docs/audit_evidence/mvdec_reuters_2026-12-08/` (pool_f, pool_t, pool_g, pool_h và raw).
+- Bản H trên `vandatzz` là bản trùng, không cần chờ.
 
 ## 2. Bằng chứng (đã kiểm tra ngày 2026-12-07)
 
