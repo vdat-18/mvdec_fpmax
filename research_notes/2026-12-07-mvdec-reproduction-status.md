@@ -13,6 +13,7 @@ Paper: `docs/2025_Multi-view Deep Embedded Clustering- Exploring a new dimension
 - Run H (View2 cỡ DEKM, 10 seed, mô hình post_skip): View2 tăng lên 0.52/0.31 (tối đa 0.57/0.43), tốt hơn 0.46/0.17 trước đó nhưng vẫn dưới paper (0.65/0.51). Fused chỉ hơn View1 ở 2/10 seed (+0.002), có seed còn kém hơn (-0.03). 0/10 seed đạt hàng Fused. Dạng bottleneck: View2 0.43/0.11, 0/10.
 - Hàng Fused (0.7813/0.6141) chỉ đạt qua seed đuôi 138 (0.8332/0.6266), và đó là hiệu quả của View1, không phải fusion.
 - Mẫu paper (View2 ≈ 0.65/0.51, fused > View1 ≈ +0.017 ACC) không xuất hiện ở bất kỳ cấu hình nào. Tiêu chí "số paper nằm trong phân phối theo seed" cũng chỉ đúng cho hàng Fused ở đuôi phân phối.
+- Fusion cân bằng thang đo trên latent của H (20 run, trọng số View1 0.0-1.0 bước 0.1, average và concat, chọn bằng nhãn nên là trần): 0/440 điểm đạt Fused 0.7813/0.6141 cùng lúc. NMI tốt nhất 0.610 (ACC 0.818, seed 46), ACC tốt nhất 0.831 (NMI 0.597, seed 47). Vậy chỉnh cách fusion cũng không cứu được hàng Fused trên các latent này. File: `pool_h/fusion_weight_sweep.json`.
 - Bằng chứng gộp: `docs/audit_evidence/mvdec_reuters_2026-12-08/` (pool_f, pool_t, pool_g, pool_h và raw).
 - Bản H trên `vandatzz` là bản trùng, không cần chờ.
 

@@ -1,0 +1,2798 @@
+{
+  "dataset": "REUTERS",
+  "paper": {
+    "view1": [
+      0.7642,
+      0.5999
+    ],
+    "view2": [
+      0.6501,
+      0.5129
+    ],
+    "fused": [
+      0.7813,
+      0.6141
+    ]
+  },
+  "claim_scope": "label_guided_ceiling_not_reproduction",
+  "ceiling": {
+    "best_nmi": {
+      "fusion": "concat",
+      "w_view1": 0.3,
+      "acc": 0.8182,
+      "nmi": 0.6101596646816297,
+      "run": "seed_46"
+    },
+    "best_acc": {
+      "fusion": "concat",
+      "w_view1": 0.3,
+      "acc": 0.8306,
+      "nmi": 0.5969604259890163,
+      "run": "seed_47"
+    },
+    "points": 440,
+    "points_reaching_paper_fused": 0
+  },
+  "runs": [
+    {
+      "run": "seed_42",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.472,
+          "nmi": 0.12859539570623324
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.4892,
+          "nmi": 0.1433662414833206
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.5174,
+          "nmi": 0.17085219444534772
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.6297,
+          "nmi": 0.29690914295231713
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.7011,
+          "nmi": 0.4554068201573383
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.7215,
+          "nmi": 0.54346408711104
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.7582,
+          "nmi": 0.6027890464474697
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.7595,
+          "nmi": 0.6079036746165832
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.7593,
+          "nmi": 0.6079833519675935
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.7594,
+          "nmi": 0.6082628110663526
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.7594,
+          "nmi": 0.6081064776904138
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.472,
+          "nmi": 0.12859539570623324
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.4933,
+          "nmi": 0.15028538008775458
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.6588,
+          "nmi": 0.38437373732036895
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.6795,
+          "nmi": 0.43107038233850736
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.796,
+          "nmi": 0.5597141722657314
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.76,
+          "nmi": 0.6090064945737436
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.7598,
+          "nmi": 0.60912003074933
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.7596,
+          "nmi": 0.6085564171080788
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.7596,
+          "nmi": 0.608396393609095
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.7596,
+          "nmi": 0.608396393609095
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.7594,
+          "nmi": 0.6081064776904138
+        }
+      ]
+    },
+    {
+      "run": "seed_43",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.4249,
+          "nmi": 0.0998071705570886
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.396,
+          "nmi": 0.07775957008824512
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.4052,
+          "nmi": 0.11585740448750668
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.4646,
+          "nmi": 0.19877921183543057
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.5971,
+          "nmi": 0.3041046380493405
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.6657,
+          "nmi": 0.42605574028503584
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.6981,
+          "nmi": 0.46989875137232345
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.7537,
+          "nmi": 0.5597335509320531
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.7547,
+          "nmi": 0.562128774584841
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.7549,
+          "nmi": 0.5624113133711636
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.755,
+          "nmi": 0.5623811656950337
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.4249,
+          "nmi": 0.0998071705570886
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.4667,
+          "nmi": 0.1557598557616747
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.6439,
+          "nmi": 0.42883501212356434
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.6486,
+          "nmi": 0.4421644862321313
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.7597,
+          "nmi": 0.5301186507308592
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.6443,
+          "nmi": 0.4293134816860824
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.6376,
+          "nmi": 0.4283464296469184
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.7552,
+          "nmi": 0.5631244360170272
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.7551,
+          "nmi": 0.5629821235190889
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.7552,
+          "nmi": 0.5629951076748079
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.755,
+          "nmi": 0.5623811656950337
+        }
+      ]
+    },
+    {
+      "run": "seed_44",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.4245,
+          "nmi": 0.10760088767684545
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.4255,
+          "nmi": 0.09367578644087728
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.564,
+          "nmi": 0.1987669819329107
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.6016,
+          "nmi": 0.23972654249112285
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.6476,
+          "nmi": 0.4083496134607695
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.6818,
+          "nmi": 0.46494938132844954
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.744,
+          "nmi": 0.5635824230117829
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.7494,
+          "nmi": 0.5772208917249315
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.7488,
+          "nmi": 0.5768894336182967
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.7494,
+          "nmi": 0.5781450346111093
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.7498,
+          "nmi": 0.5783047881729099
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.4242,
+          "nmi": 0.10730400816636497
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.4627,
+          "nmi": 0.15675157023931613
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.6451,
+          "nmi": 0.4156640467956109
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.7396,
+          "nmi": 0.5197143732081718
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.7576,
+          "nmi": 0.5838708216187161
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.7555,
+          "nmi": 0.5815603931901385
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.7511,
+          "nmi": 0.5841905128105219
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.7496,
+          "nmi": 0.5795715288600556
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.7498,
+          "nmi": 0.5789204302094453
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.7497,
+          "nmi": 0.5783526419124817
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.7498,
+          "nmi": 0.5783047881729099
+        }
+      ]
+    },
+    {
+      "run": "seed_45",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.4171,
+          "nmi": 0.13113200040658626
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.4164,
+          "nmi": 0.08991227521726164
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.401,
+          "nmi": 0.06856291823142519
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.3908,
+          "nmi": 0.06458320138372986
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.6521,
+          "nmi": 0.3444930787079015
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.6819,
+          "nmi": 0.428123739726967
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.7176,
+          "nmi": 0.5307051728558255
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.7189,
+          "nmi": 0.5355733501474088
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.7195,
+          "nmi": 0.5363147651670799
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.7188,
+          "nmi": 0.5359072097999316
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.7187,
+          "nmi": 0.5359582252769473
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.4169,
+          "nmi": 0.13118508753758965
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.4675,
+          "nmi": 0.19550164311941104
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.6797,
+          "nmi": 0.4211598828509114
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.6841,
+          "nmi": 0.4371523222327809
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.6821,
+          "nmi": 0.4391653776007173
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.7462,
+          "nmi": 0.5664984649985397
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.745,
+          "nmi": 0.5652133099997338
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.7188,
+          "nmi": 0.5369052240557672
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.7189,
+          "nmi": 0.5368006257126029
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.7186,
+          "nmi": 0.5362151451137525
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.7187,
+          "nmi": 0.5359582252769473
+        }
+      ]
+    },
+    {
+      "run": "seed_46",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.4179,
+          "nmi": 0.06992083688091334
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.5043,
+          "nmi": 0.143209713497458
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.5779,
+          "nmi": 0.24769510634683828
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.6201,
+          "nmi": 0.3269273644900274
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.7509,
+          "nmi": 0.4778581490775425
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.7902,
+          "nmi": 0.5355239804599479
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.7989,
+          "nmi": 0.5560465908206667
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.8209,
+          "nmi": 0.5918752936035547
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.8211,
+          "nmi": 0.5928995096490988
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.821,
+          "nmi": 0.5930283900539989
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.8209,
+          "nmi": 0.5930703497147473
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.4181,
+          "nmi": 0.0699888511884061
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.592,
+          "nmi": 0.29140219399260064
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.6747,
+          "nmi": 0.40088392396295247
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.7026,
+          "nmi": 0.42655961793994945
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.8122,
+          "nmi": 0.5660438591808672
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.8152,
+          "nmi": 0.5692663223724511
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.8202,
+          "nmi": 0.5910882478913176
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.8209,
+          "nmi": 0.5923302342532774
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.8209,
+          "nmi": 0.5925039287144421
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.8208,
+          "nmi": 0.5925690025359508
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.8209,
+          "nmi": 0.5930703497147473
+        }
+      ]
+    },
+    {
+      "run": "seed_47",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.4006,
+          "nmi": 0.06905942184472433
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.3542,
+          "nmi": 0.045071391955839535
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.3607,
+          "nmi": 0.024142623787202458
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.4372,
+          "nmi": 0.09322041704458346
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.519,
+          "nmi": 0.24103614616237115
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.6721,
+          "nmi": 0.4380093901966095
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.7283,
+          "nmi": 0.5388228695637995
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.7465,
+          "nmi": 0.5748695484713825
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.7463,
+          "nmi": 0.5746353266949978
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.7464,
+          "nmi": 0.5751158204708541
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.7465,
+          "nmi": 0.5758013278928843
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.354,
+          "nmi": 0.05311565912193354
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.3638,
+          "nmi": 0.0614078136496462
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.5931,
+          "nmi": 0.2839386014126374
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.8078,
+          "nmi": 0.5509773541892967
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.7461,
+          "nmi": 0.5746749156890529
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.7465,
+          "nmi": 0.5753438385702782
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.7465,
+          "nmi": 0.5751629701580488
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.7465,
+          "nmi": 0.5753132598439
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.7464,
+          "nmi": 0.5755009327534804
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.7465,
+          "nmi": 0.5758013278928843
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.7465,
+          "nmi": 0.5758013278928843
+        }
+      ]
+    },
+    {
+      "run": "seed_48",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.4473,
+          "nmi": 0.16794486405501974
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.5182,
+          "nmi": 0.21695167519561895
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.5542,
+          "nmi": 0.2714032845437915
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.6171,
+          "nmi": 0.3970854354391922
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.6695,
+          "nmi": 0.4356828721872711
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.7236,
+          "nmi": 0.5298632197902913
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.7583,
+          "nmi": 0.5900090805038005
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.7587,
+          "nmi": 0.5952401647613162
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.7581,
+          "nmi": 0.594064589333424
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.7579,
+          "nmi": 0.5940508663121766
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.7578,
+          "nmi": 0.5937105319039513
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.4476,
+          "nmi": 0.16787742073766
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.5861,
+          "nmi": 0.27918581258846564
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.6771,
+          "nmi": 0.39960495356852377
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.6583,
+          "nmi": 0.479625253798066
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.7444,
+          "nmi": 0.5696138911907059
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.7568,
+          "nmi": 0.592211887040557
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.7571,
+          "nmi": 0.592964810930304
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.7579,
+          "nmi": 0.5941314179887149
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.758,
+          "nmi": 0.5943309620261097
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.7578,
+          "nmi": 0.5936310751715324
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.7578,
+          "nmi": 0.5937105319039513
+        }
+      ]
+    },
+    {
+      "run": "seed_49",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.4095,
+          "nmi": 0.10419189996466117
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.4283,
+          "nmi": 0.11703923226141652
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.4726,
+          "nmi": 0.16423143959938644
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.5973,
+          "nmi": 0.27061210863602475
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.6323,
+          "nmi": 0.3453470265558816
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.6568,
+          "nmi": 0.40302442284776097
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.7008,
+          "nmi": 0.49612418963143656
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.7419,
+          "nmi": 0.5443825319499088
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.7525,
+          "nmi": 0.560862727875959
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.7526,
+          "nmi": 0.5609470363667827
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.7526,
+          "nmi": 0.5607701192335808
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.4091,
+          "nmi": 0.10387117434004697
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.5218,
+          "nmi": 0.2979027993198756
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.5583,
+          "nmi": 0.4219138344598165
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.7516,
+          "nmi": 0.48905261110939824
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.6641,
+          "nmi": 0.4341423842930152
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.6628,
+          "nmi": 0.43516047789468215
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.7532,
+          "nmi": 0.5624887471992485
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.7529,
+          "nmi": 0.5620484370882457
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.7526,
+          "nmi": 0.5613181736577276
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.7524,
+          "nmi": 0.5606173973521307
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.7526,
+          "nmi": 0.5607701192335808
+        }
+      ]
+    },
+    {
+      "run": "seed_50",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.4661,
+          "nmi": 0.13541880434069564
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.4656,
+          "nmi": 0.12557113331661235
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.4592,
+          "nmi": 0.11128960416066394
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.5118,
+          "nmi": 0.12597187641038168
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.6628,
+          "nmi": 0.3354934750921823
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.656,
+          "nmi": 0.44042160003847614
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.6946,
+          "nmi": 0.47866377962832196
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.7651,
+          "nmi": 0.5733161417218493
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.7686,
+          "nmi": 0.5803951968876322
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.7682,
+          "nmi": 0.5796946512627255
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.7679,
+          "nmi": 0.5784161243531528
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.4662,
+          "nmi": 0.1352089207871336
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.7022,
+          "nmi": 0.3642554212320003
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.726,
+          "nmi": 0.45309350101878343
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.7381,
+          "nmi": 0.4734040551146599
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.7638,
+          "nmi": 0.5107570108189375
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.6921,
+          "nmi": 0.499408384109213
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.7123,
+          "nmi": 0.5184598002061779
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.7615,
+          "nmi": 0.575187293855908
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.7649,
+          "nmi": 0.5787923591580926
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.7677,
+          "nmi": 0.5824013767099366
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.7679,
+          "nmi": 0.5784161243531528
+        }
+      ]
+    },
+    {
+      "run": "seed_51",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.4233,
+          "nmi": 0.0988525647973028
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.3913,
+          "nmi": 0.05952553300284513
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.4468,
+          "nmi": 0.10919058249131265
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.5011,
+          "nmi": 0.17683456422663307
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.5955,
+          "nmi": 0.2927016971078589
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.7818,
+          "nmi": 0.5211766833583492
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.7947,
+          "nmi": 0.5560653200739283
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.7955,
+          "nmi": 0.5570897935114776
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.7961,
+          "nmi": 0.5580548646476287
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.7959,
+          "nmi": 0.5579659239069227
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.7956,
+          "nmi": 0.5576058428098067
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.4235,
+          "nmi": 0.09879737711106001
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.4911,
+          "nmi": 0.24848972749271542
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.5483,
+          "nmi": 0.3606298169433055
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.5559,
+          "nmi": 0.37010041615314215
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.7967,
+          "nmi": 0.5584755312251738
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.7822,
+          "nmi": 0.576600255919155
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.7953,
+          "nmi": 0.5568034153387588
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.7957,
+          "nmi": 0.5573086266185341
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.7957,
+          "nmi": 0.5575464714479369
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.7957,
+          "nmi": 0.5576937850670788
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.7956,
+          "nmi": 0.5576058428098067
+        }
+      ]
+    },
+    {
+      "run": "seed_42",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.7614,
+          "nmi": 0.47787940851610056
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.5564,
+          "nmi": 0.3243597629782899
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.689,
+          "nmi": 0.4503473254159405
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.7435,
+          "nmi": 0.5624350241800802
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.7455,
+          "nmi": 0.5698948085291298
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.7456,
+          "nmi": 0.572727221271271
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.7457,
+          "nmi": 0.5740015961346621
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.7452,
+          "nmi": 0.5736358608404819
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.7449,
+          "nmi": 0.5736442082538197
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.7447,
+          "nmi": 0.5737774759856267
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.745,
+          "nmi": 0.5750852896886683
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.7611,
+          "nmi": 0.4772823556061085
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.5695,
+          "nmi": 0.4000398711918195
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.77,
+          "nmi": 0.5697614839904712
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.6417,
+          "nmi": 0.45274187001151245
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.7477,
+          "nmi": 0.5792576693069877
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.7459,
+          "nmi": 0.575722841596491
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.7459,
+          "nmi": 0.5757419732788184
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.7455,
+          "nmi": 0.5751147188276744
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.7454,
+          "nmi": 0.5755575085390646
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.7451,
+          "nmi": 0.5750621431774244
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.745,
+          "nmi": 0.5750852896886683
+        }
+      ]
+    },
+    {
+      "run": "seed_43",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.6997,
+          "nmi": 0.4497242455184497
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.5946,
+          "nmi": 0.38649276503997565
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.6834,
+          "nmi": 0.4284268312129106
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.6506,
+          "nmi": 0.4309517341142488
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.6167,
+          "nmi": 0.3897637922035192
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.6163,
+          "nmi": 0.38942564331130447
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.6173,
+          "nmi": 0.3903080153303206
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.6173,
+          "nmi": 0.3910167456532526
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.6175,
+          "nmi": 0.3927334870072882
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.6475,
+          "nmi": 0.4067042427842268
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.6487,
+          "nmi": 0.40936895257035816
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.6996,
+          "nmi": 0.44959337729846405
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.5391,
+          "nmi": 0.43497216600949706
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.6157,
+          "nmi": 0.438328581947088
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.6161,
+          "nmi": 0.43811016106789824
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.6163,
+          "nmi": 0.4375081313693657
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.6175,
+          "nmi": 0.4378959196311806
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.6174,
+          "nmi": 0.4378404079246027
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.6518,
+          "nmi": 0.4229297669439448
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.6503,
+          "nmi": 0.41723368107012443
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.6488,
+          "nmi": 0.41155000062556996
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.6487,
+          "nmi": 0.40936895257035816
+        }
+      ]
+    },
+    {
+      "run": "seed_44",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.5321,
+          "nmi": 0.35303676602595013
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.6134,
+          "nmi": 0.3799394558222284
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.6587,
+          "nmi": 0.4228714707005348
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.8058,
+          "nmi": 0.5705053579987045
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.7442,
+          "nmi": 0.5547814382178863
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.7463,
+          "nmi": 0.5554040120835756
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.7461,
+          "nmi": 0.5543822687273366
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.7462,
+          "nmi": 0.5548085289327084
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.746,
+          "nmi": 0.5547429587162851
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.7459,
+          "nmi": 0.5541891625461118
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.7456,
+          "nmi": 0.553439851619706
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.5321,
+          "nmi": 0.3531691830271913
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.5553,
+          "nmi": 0.3516356104162203
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.795,
+          "nmi": 0.5537750601398828
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.7346,
+          "nmi": 0.5401634166035151
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.7454,
+          "nmi": 0.556211819719211
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.7456,
+          "nmi": 0.5551284369782644
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.7455,
+          "nmi": 0.5542238105458867
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.7454,
+          "nmi": 0.553483446487069
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.7455,
+          "nmi": 0.5534887704918586
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.7456,
+          "nmi": 0.5536859386903862
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.7456,
+          "nmi": 0.553439851619706
+        }
+      ]
+    },
+    {
+      "run": "seed_45",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.7599,
+          "nmi": 0.5053707474528317
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.6333,
+          "nmi": 0.3681226105324921
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.6672,
+          "nmi": 0.4013757102816105
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.8052,
+          "nmi": 0.572400874048417
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.8097,
+          "nmi": 0.5805620556660492
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.81,
+          "nmi": 0.5808943563000788
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.8098,
+          "nmi": 0.5795280122470514
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.8098,
+          "nmi": 0.5795491731510514
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.8102,
+          "nmi": 0.5802320306404535
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.8103,
+          "nmi": 0.5805672632041365
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.8106,
+          "nmi": 0.5810308410651266
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.7599,
+          "nmi": 0.5053707474528317
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.8038,
+          "nmi": 0.6005660895629613
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.8119,
+          "nmi": 0.5893546993049615
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.8119,
+          "nmi": 0.5872591338143377
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.8115,
+          "nmi": 0.5855299663019728
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.8116,
+          "nmi": 0.5850049253941868
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.8111,
+          "nmi": 0.5830369234525854
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.8113,
+          "nmi": 0.5831509216233168
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.8109,
+          "nmi": 0.5820501396322385
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.8107,
+          "nmi": 0.581370939507861
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.8106,
+          "nmi": 0.5810308410651266
+        }
+      ]
+    },
+    {
+      "run": "seed_46",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.4702,
+          "nmi": 0.21078762997402786
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.512,
+          "nmi": 0.25332295638232777
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.5474,
+          "nmi": 0.3146031513732215
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.816,
+          "nmi": 0.5931280580099756
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.8129,
+          "nmi": 0.5899174907319351
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.8134,
+          "nmi": 0.5904591183924546
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.8132,
+          "nmi": 0.5897679501781766
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.8138,
+          "nmi": 0.5905345384517721
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.814,
+          "nmi": 0.5900794916926715
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.8142,
+          "nmi": 0.590546665191326
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.8146,
+          "nmi": 0.5911827126038618
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.4702,
+          "nmi": 0.21078762997402786
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.8138,
+          "nmi": 0.602249423053946
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.8177,
+          "nmi": 0.6100684196291921
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.8182,
+          "nmi": 0.6101596646816297
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.8165,
+          "nmi": 0.5956436837549017
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.8158,
+          "nmi": 0.5935160904899823
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.8152,
+          "nmi": 0.5927769284095706
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.8147,
+          "nmi": 0.5918976514707954
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.8146,
+          "nmi": 0.5916239994946556
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.8146,
+          "nmi": 0.5917187357966406
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.8146,
+          "nmi": 0.5911827126038618
+        }
+      ]
+    },
+    {
+      "run": "seed_47",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.568,
+          "nmi": 0.3445725892311494
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.5622,
+          "nmi": 0.339607740014563
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.5573,
+          "nmi": 0.4016419128942299
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.7909,
+          "nmi": 0.5603656237979926
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.7867,
+          "nmi": 0.527525930905771
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.7843,
+          "nmi": 0.528462050303826
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.7844,
+          "nmi": 0.5295603159707334
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.7847,
+          "nmi": 0.5295681586688339
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.7859,
+          "nmi": 0.5315672834415487
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.7872,
+          "nmi": 0.5337941199332161
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.8076,
+          "nmi": 0.5562042546143161
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.5679,
+          "nmi": 0.34447027350535114
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.8109,
+          "nmi": 0.577925878450428
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.8199,
+          "nmi": 0.5952819842606548
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.8306,
+          "nmi": 0.5969604259890163
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.8223,
+          "nmi": 0.5992788909954302
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.803,
+          "nmi": 0.5588927419617726
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.7969,
+          "nmi": 0.5510805894462107
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.7933,
+          "nmi": 0.5438098020824697
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.7904,
+          "nmi": 0.5389445776549923
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.7893,
+          "nmi": 0.5371916517930987
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.8076,
+          "nmi": 0.5562042546143161
+        }
+      ]
+    },
+    {
+      "run": "seed_48",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.4685,
+          "nmi": 0.19753725203542946
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.719,
+          "nmi": 0.45992565407270863
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.648,
+          "nmi": 0.4041313367026629
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.7294,
+          "nmi": 0.5376405323107188
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.7471,
+          "nmi": 0.571236425556087
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.7478,
+          "nmi": 0.5718608955955504
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.7472,
+          "nmi": 0.5705565776285836
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.7469,
+          "nmi": 0.5690382918306797
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.747,
+          "nmi": 0.5688620745142725
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.7471,
+          "nmi": 0.5690290119301309
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.7473,
+          "nmi": 0.5692342960260879
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.4678,
+          "nmi": 0.19847139744223416
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.7428,
+          "nmi": 0.5153285989786436
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.7607,
+          "nmi": 0.5431196866369462
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.7457,
+          "nmi": 0.5581450692020625
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.7479,
+          "nmi": 0.5721574219967965
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.7481,
+          "nmi": 0.5730859638763552
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.7474,
+          "nmi": 0.5719818289463303
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.7474,
+          "nmi": 0.5714429620571814
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.7477,
+          "nmi": 0.5710296583377528
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.7474,
+          "nmi": 0.569824468113649
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.7473,
+          "nmi": 0.5692342960260879
+        }
+      ]
+    },
+    {
+      "run": "seed_49",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.7294,
+          "nmi": 0.4487622216469834
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.5229,
+          "nmi": 0.2682978314909487
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.5257,
+          "nmi": 0.27053394680950593
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.6968,
+          "nmi": 0.3977980621813842
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.7152,
+          "nmi": 0.4994101900609479
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.7175,
+          "nmi": 0.5018275752111564
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.7187,
+          "nmi": 0.5021648258077588
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.7195,
+          "nmi": 0.5035189820169742
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.7191,
+          "nmi": 0.5027288698424859
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.7193,
+          "nmi": 0.5028637524559191
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.7204,
+          "nmi": 0.5038522025887942
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.729,
+          "nmi": 0.44821962091791684
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.785,
+          "nmi": 0.5482605830713838
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.5433,
+          "nmi": 0.4211822479508484
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.804,
+          "nmi": 0.5767212976939323
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.8032,
+          "nmi": 0.5731241231275483
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.7475,
+          "nmi": 0.5416227938903202
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.7192,
+          "nmi": 0.5040247676686055
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.7192,
+          "nmi": 0.5031549977629401
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.7193,
+          "nmi": 0.5030561778354987
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.7195,
+          "nmi": 0.5031240454202269
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.7204,
+          "nmi": 0.5038522025887942
+        }
+      ]
+    },
+    {
+      "run": "seed_50",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.4891,
+          "nmi": 0.23576628219065457
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.4428,
+          "nmi": 0.23619861683001492
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.4514,
+          "nmi": 0.24880112408305116
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.4525,
+          "nmi": 0.24923684982630695
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.6603,
+          "nmi": 0.49671073882340644
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.7494,
+          "nmi": 0.5836454937004885
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.7502,
+          "nmi": 0.5854302241252047
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.7504,
+          "nmi": 0.585625532032137
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.75,
+          "nmi": 0.5848015179082257
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.7503,
+          "nmi": 0.5856841182566872
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.7505,
+          "nmi": 0.5855436706745547
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.4889,
+          "nmi": 0.2356342626055341
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.553,
+          "nmi": 0.46818189533412846
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.6259,
+          "nmi": 0.48235123422995185
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.5523,
+          "nmi": 0.4734654796274282
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.689,
+          "nmi": 0.4702661932831641
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.7513,
+          "nmi": 0.5874181061574758
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.7516,
+          "nmi": 0.5877986953253544
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.7512,
+          "nmi": 0.5870926205165281
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.7507,
+          "nmi": 0.5860918895524392
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.7508,
+          "nmi": 0.5864429482325227
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.7505,
+          "nmi": 0.5855436706745547
+        }
+      ]
+    },
+    {
+      "run": "seed_51",
+      "dataset": "REUTERS",
+      "rows": [
+        {
+          "fusion": "average",
+          "w_view1": 0.0,
+          "acc": 0.7217,
+          "nmi": 0.45547403221227767
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.1,
+          "acc": 0.5319,
+          "nmi": 0.3212269116209008
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.2,
+          "acc": 0.7513,
+          "nmi": 0.48870816756504826
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.3,
+          "acc": 0.7538,
+          "nmi": 0.47779468480066645
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.4,
+          "acc": 0.7724,
+          "nmi": 0.506347075590648
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.5,
+          "acc": 0.795,
+          "nmi": 0.5544781194976715
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.6,
+          "acc": 0.7947,
+          "nmi": 0.5539119963991971
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.7,
+          "acc": 0.7942,
+          "nmi": 0.5529177420292556
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.8,
+          "acc": 0.7934,
+          "nmi": 0.5514756439807317
+        },
+        {
+          "fusion": "average",
+          "w_view1": 0.9,
+          "acc": 0.793,
+          "nmi": 0.5511704421791396
+        },
+        {
+          "fusion": "average",
+          "w_view1": 1.0,
+          "acc": 0.7917,
+          "nmi": 0.5491175677309331
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.0,
+          "acc": 0.7216,
+          "nmi": 0.4555089241427936
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.1,
+          "acc": 0.7489,
+          "nmi": 0.5421136158495713
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.2,
+          "acc": 0.7974,
+          "nmi": 0.5840808530309214
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.3,
+          "acc": 0.6653,
+          "nmi": 0.4390685434545777
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.4,
+          "acc": 0.7938,
+          "nmi": 0.5530313304916177
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.5,
+          "acc": 0.7936,
+          "nmi": 0.5524568660487728
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.6,
+          "acc": 0.7934,
+          "nmi": 0.5523366761755211
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.7,
+          "acc": 0.7932,
+          "nmi": 0.5519564798900943
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.8,
+          "acc": 0.7928,
+          "nmi": 0.5513473336736001
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 0.9,
+          "acc": 0.7922,
+          "nmi": 0.5502473176338253
+        },
+        {
+          "fusion": "concat",
+          "w_view1": 1.0,
+          "acc": 0.7918,
+          "nmi": 0.5492706887503308
+        }
+      ]
+    }
+  ]
+}
