@@ -269,7 +269,7 @@ Eq. 5 thì ghi mỗi view một loss riêng, nên đây là chỗ text và công
   cả hai nhánh. Ghim commit `4ec495b`. Kernel `vandatzz/mvdec-figure2-head-output-average`; tải kết quả về
   `artifacts/kaggle_out/mvdec-figure2-head-output-average` như Run F.
 
-### Kịch bản View2 cỡ DEKM (code xong 2026-12-08, chưa commit, chưa chạy)
+### Kịch bản View2 cỡ DEKM (Run H: commit `0db3311`, chờ slot GPU trên Kaggle)
 
 Ý tưởng: Fig. 2 vẽ View2 cho dữ liệu air-pollution 13 chiều. Với text, dòng View2 của Table 2 gần bằng DEKM
 (20NEWS 40.86 so với 41.08, RCV1 62.35 so với 62.12), nên View2 cho text có thể là U-Net cùng độ rộng DEKM
@@ -286,7 +286,7 @@ Eq. 5 thì ghi mỗi view một loss riêng, nên đây là chỗ text và công
 - Test mới: `tests/test_mvdec_architecture.py::test_dekm_width_view2_mirrors_view1_with_skips`,
   `tests/test_mvdec_preprocessing.py::test_dekm_width_view2_arms_change_only_view2_architecture`.
 - Notebook: `notebooks/mvdec_2025_dekm_width_view2_reuters_seeds42_51_kaggle.ipynb` (kernel dự kiến
-  `datnguyends/mvdec-dekm-width-view2`), seed 42-51 cho cả hai nhánh. `PINNED_COMMIT` đang trống.
+  `datnguyends/mvdec-dekm-width-view2`), seed 42-51 cho cả hai nhánh. Ghim commit `0db3311`; chờ slot GPU.
 - Hạn chế: đây là suy đoán từ số liệu, paper không mô tả kiến trúc này. Nếu khớp thì chỉ là một cách dựng cho ra
   số gần paper, không chứng minh tác giả đã làm vậy. Lần thử stem 256 (View1 đóng băng, seed 42) đã đạt dòng
   View2 nhưng fused vẫn 0.591, nên khả năng fused đạt paper không cao.
