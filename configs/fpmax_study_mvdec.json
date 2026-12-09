@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "seeds": {
+    "report": [0, 1, 2]
+  },
+  "fpmax": {
+    "strategies": ["uniform", "quantile", "kmeans"],
+    "n_bins": [3, 5, 7],
+    "min_supports": [0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6, 0.55, 0.5, 0.45, 0.4, 0.35, 0.3, 0.25, 0.2, 0.15, 0.1],
+    "max_itemsets": null
+  },
+  "ffs": {
+    "min_improvement": 0.0,
+    "null_shuffles": 20,
+    "max_candidates": null,
+    "max_steps": null,
+    "restarts": 1
+  },
+  "kprototypes": {
+    "init_methods": ["huang", "cao"]
+  },
+  "intuitive": {
+    "mu_convention": "swapped",
+    "init_strategy": "farthest_first",
+    "restarts": 3,
+    "max_iter": 100,
+    "defaults": {"beta": 2.0, "mu": 0.5, "gamma": 0.5},
+    "per_dataset": {
+      "iris": {"beta": 2.0, "mu": 0.5, "gamma": 0.0},
+      "ionosphere": {"beta": 1.05, "mu": 0.5, "gamma": 0.0},
+      "bcw": {"beta": 8.0, "mu": 0.2, "gamma": 0.4},
+      "soybean_small_no_constants": {"beta": 8.0, "mu": 0.2, "gamma": 0.5},
+      "australian_credit_approval": {"beta": 50.0, "mu": 0.2, "gamma": 0.7},
+      "heart_cleveland_2": {"beta": 20.0, "mu": 0.3, "gamma": 0.2},
+      "chess_ten_fifteen": {"beta": 1.25, "mu": 0.3, "gamma": 0.0},
+      "heart_cleveland_5": {"beta": 2.0, "mu": 0.44, "gamma": 0.5}
+    }
+  },
+  "data": {
+    "uci_data_dir": "paper_replication/intuitive_kprototypes/data/uci",
+    "uci_datasets": [
+      "iris",
+      "ionosphere",
+      "bcw",
+      "soybean_small_no_constants",
+      "australian_credit_approval",
+      "heart_cleveland_2",
+      "heart_cleveland_5",
+      "chess_ten_fifteen"
+    ],
+    "applications": {
+      "tiki_raw": {"csv_path": "data/preprocessed_data/tiki_preprocessed.csv", "n_clusters": 5, "scaling": "none"},
+      "tiki_zscore": {"csv_path": "data/preprocessed_data/tiki_preprocessed.csv", "n_clusters": 5, "scaling": "zscore"},
+      "airpollution": {"csv_path": "data/preprocessed_data/data_demvk.csv", "n_clusters": 4, "scaling": "minmax"}
+    },
+    "dekm": {
+      "bundle_dir": "output/mvdec_bundles",
+      "datasets": ["REUTERS", "RCV1", "20NEWS"],
+      "embedding_seed_offset": 42,
+      "image_datasets": ["MNIST", "USPS", "COIL20", "FRGC"],
+      "n_rows": {
+        "REUTERS": 10000,
+        "RCV1": 10000,
+        "20NEWS": 18846,
+        "MNIST": 70000,
+        "USPS": 9298,
+        "COIL20": 1440,
+        "FRGC": 2462
+      },
+      "applications": ["tiki_raw", "tiki_zscore"],
+      "application_latent_dim": 4
+    }
+  }
+}

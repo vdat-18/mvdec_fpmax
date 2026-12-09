@@ -142,9 +142,11 @@ def write_dekm_study_bundle(
     row_seed: int = 0,
     twenty_news_source: str = TWENTY_NEWS_SKLEARN_SOURCE,
 ) -> Path:
-    """Save the study rows of one DEKM run as a self-contained ``.npz``.
+    """Save the study rows of one DEKM or MvDEC run as a self-contained ``.npz``.
 
-    DEKM is trained on every row; the study clusters a fixed sample of ``n_rows``
+    A DEKM artifact contributes its ``embedding``; an MvDEC artifact contributes
+    its fused embedding ``h_fused`` (Eq. 4), so both backbones share one format.
+    The backbone is trained on every row; the study clusters a fixed sample of ``n_rows``
     rows drawn with ``row_seed`` and without labels, so every embedding seed and
     every arm sees the same objects. The bundle holds those rows' embedding, their
     tf-idf vectors (the fixed cosine scoring space) and their true labels, so the
@@ -152,9 +154,7 @@ def write_dekm_study_bundle(
     """
 
     artifact = load_public_artifact(Path(artifact_path))
-    if not isinstance(artifact, dict) or "embedding" not in artifact:
-        msg = f"DEKM artifact has no embedding: {artifact_path}."
-        raise ValueError(msg)
+    embedding, embedding_seed = _artifact_embedding(artifact, artifact_path)
     dataset = load_dekm_public_dataset(
         dataset_name,
         Path(dataset_root),
@@ -163,13 +163,16 @@ def write_dekm_study_bundle(
     if artifact.get("source_sha256") != dataset.source_sha256:
         msg = "DEKM artifact was not produced from the loaded dataset source."
         raise ValueError(msg)
-    embedding = np.asarray(artifact["embedding"], dtype=np.float32)
     n_total = len(dataset.y)
     if len(embedding) != n_total:
         msg = (
             f"DEKM artifact rows ({len(embedding)}) do not match the dataset "
             f"({n_total})."
         )
+        raise ValueError(msg)
+    true_labels = artifact.get("true_labels")
+    if true_labels is not None and not np.array_equal(true_labels, dataset.y):
+        msg = "MvDEC artifact labels are not in the dataset's row order."
         raise ValueError(msg)
     if not 1 <= n_rows <= n_total:
         msg = f"n_rows must lie in [1, {n_total}], got {n_rows}."
@@ -191,9 +194,24 @@ def write_dekm_study_bundle(
         dataset=np.array(dataset.spec.name),
         n_clusters=np.array(int(dataset.spec.n_clusters)),
         source_sha256=np.array(str(dataset.source_sha256)),
-        embedding_seed=np.array(int(artifact.get("random_seed") or -1)),
+        embedding_seed=np.array(embedding_seed),
     )
     return out_path
+
+
+def _artifact_embedding(artifact: object, path: Path) -> tuple[np.ndarray, int]:
+    """Embedding and seed of a DEKM (``embedding``) or MvDEC (``h_fused``) artifact."""
+
+    if isinstance(artifact, dict) and "embedding" in artifact:
+        seed = artifact.get("random_seed")
+        embedding = artifact["embedding"]
+    elif isinstance(artifact, dict) and "h_fused" in artifact:
+        seed = artifact.get("config", {}).get("seed")
+        embedding = artifact["h_fused"]
+    else:
+        msg = f"Artifact has no DEKM or MvDEC embedding: {path}."
+        raise ValueError(msg)
+    return np.asarray(embedding, dtype=np.float32), int(seed if seed is not None else -1)
 
 
 def load_dekm_study_bundle(path: Path, n_rows: int | None = None) -> StudyData:

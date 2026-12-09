@@ -170,6 +170,41 @@ def test_dekm_bundle_round_trip_keeps_rows_aligned(tmp_path, monkeypatch):
     assert int(np.load(bundle)["embedding_seed"]) == 42
 
 
+def _mvdec_artifact(tmp_path, y, *, true_labels=None):
+    artifact = {
+        "h_fused": np.arange(len(y) * 2, dtype=float).reshape(len(y), 2),
+        "true_labels": y if true_labels is None else true_labels,
+        "source_sha256": "sha",
+        "config": {"seed": 43},
+    }
+    path = tmp_path / "mvdec.pkl"
+    with path.open("wb") as file:
+        pickle.dump(artifact, file, protocol=4)
+    return path
+
+
+def test_mvdec_artifact_exports_its_fused_embedding(tmp_path, monkeypatch):
+    _, X, y = _dekm_fixture(tmp_path, monkeypatch)
+    path = _mvdec_artifact(tmp_path, y)
+
+    bundle = write_dekm_study_bundle(path, "REUTERS", tmp_path, tmp_path / "m.npz", 6)
+    data = load_dekm_study_bundle(bundle, n_rows=6)
+
+    np.testing.assert_allclose(
+        data.numeric.to_numpy(), np.arange(12, dtype=float).reshape(6, 2)
+    )
+    np.testing.assert_allclose(data.reference_df.to_numpy(), X)
+    assert int(np.load(bundle)["embedding_seed"]) == 43
+
+
+def test_mvdec_artifact_rejects_misordered_labels(tmp_path, monkeypatch):
+    _, _, y = _dekm_fixture(tmp_path, monkeypatch)
+    path = _mvdec_artifact(tmp_path, y, true_labels=y[::-1])
+
+    with pytest.raises(ValueError, match="labels"):
+        write_dekm_study_bundle(path, "REUTERS", tmp_path, tmp_path / "m.npz", 6)
+
+
 def test_dekm_bundle_rows_depend_only_on_row_seed(tmp_path, monkeypatch):
     path, _, _ = _dekm_fixture(tmp_path, monkeypatch)
 
