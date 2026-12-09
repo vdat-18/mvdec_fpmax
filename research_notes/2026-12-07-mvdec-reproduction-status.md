@@ -73,10 +73,10 @@ Chi tiết từng thí nghiệm nằm ở `MVDEC_HYPOTHESIS_TESTS_2026-10-24.md`
 | 20NEWS, RCV1 theo hướng mới | Chỉ làm sau khi REUTERS rõ |
 | Air-pollution (Sec. 5, Table 4-5) | CSV tác giả gửi đúng schema 3765 × 13 nhưng không ra được số của paper; cần dựng lại pipeline địa lý |
 
-## 5. Hai run trên Kaggle (2026-12-07): A đã xong, B đang xếp hàng
+## 5. Hai run trên Kaggle (2026-12-07): cả A và B đã xong
 
 - Run A: kernel `vandatzz/mvdec-figure2-head-fused` (version 1, T4), commit `848c12d`. **Xong.**
-- Run B: kernel `vandatzz/mvdec-figure2-head-view2` (version 1, T4), commit `3341661`. Chưa có kết quả.
+- Run B: kernel `vandatzz/mvdec-figure2-head-view2` (version 2, T4), commit `3341661`. **Xong** (version 1 bị xóa khi dọn Kaggle; dataset checkpoint đã tạo lại, SHA manifest 71e3c2d4… khớp).
 - Xem trạng thái: `kaggle kernels status <kernel>`; tải kết quả: `kaggle kernels output <kernel> -p <thư mục>`.
 
 ### Kết quả Run A (REUTERS, seed 42-51, ACC / NMI)
@@ -93,6 +93,19 @@ Chi tiết từng thí nghiệm nằm ở `MVDEC_HYPOTHESIS_TESTS_2026-10-24.md`
 - ACC của paper nằm trong khoảng min-max; NMI của paper cao hơn max 0.0088. Tiêu chí ở mục 1 vì vậy
   **mới đạt một nửa**: gần nhưng chưa reproduce được hàng fused.
 - Output tải về: `artifacts/kaggle_out/fused/` (git-ignored).
+
+### Kết quả Run B (View2 chạy riêng, head Fig. 2, REUTERS, seed 42-51, ACC / NMI)
+
+| | mean | std | min | max | paper |
+|---|---|---|---|---|---|
+| View2 ACC | 0.4304 | 0.0507 | 0.3428 | 0.5004 | 0.6501 |
+| View2 NMI | 0.1472 | 0.0579 | 0.0282 | 0.2162 | 0.5129 |
+
+- Không seed nào gần hàng View2 của paper (0/10); max thấp hơn paper 0.15 ACC / 0.30 NMI.
+- Fused = View1 đóng băng (0.7557 / 0.5932) ở mọi seed, std ~0.0001, vì View1 là checkpoint seed 42.
+- Kết luận: head Fig. 2 nghĩa đen cho View2 yếu như trong mô hình fused (Run A, 0.43 / 0.14). Hàng View2
+  của paper (0.65 / 0.51) **không** reproduce được theo hướng này.
+- Output tải về: `artifacts/kaggle_out/view2/` (git-ignored).
 
 Cả hai chạy trên Kaggle GPU, REUTERS, seed 42-51, mỗi notebook in bảng theo seed, mean / std / min / max
 và số seed đạt cả ACC lẫn NMI của paper.
