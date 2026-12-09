@@ -1,1 +1,1 @@
-﻿[{"dataset":"dekm_frgc","strategy":"quantile","seed":1},{"dataset":"dekm_frgc","strategy":"uniform","seed":1},{"dataset":"dekm_frgc","strategy":"uniform","seed":2}]
+﻿[{"dataset":"dekm_frgc","strategy":"quantile","seed":1,"n_bins":7},{"dataset":"dekm_frgc","strategy":"uniform","seed":2,"n_bins":7}]
