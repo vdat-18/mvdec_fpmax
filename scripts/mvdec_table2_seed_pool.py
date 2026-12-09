@@ -1,4 +1,4 @@
-"""Pool MvDEC Kaggle per-seed results against REUTERS Table 2 and save the evidence.
+"""Pool MvDEC Kaggle per-seed results against MvDEC Table 2 and save the evidence.
 
 Example (O = artifacts/kaggle_out; one --per-seed per CSV, --trajectory optional):
 
@@ -19,6 +19,7 @@ from pathlib import Path
 import pandas as pd
 
 from pipeline.mvdec_seed_pool import (
+    PAPER_TABLE2,
     closest_to_paper,
     load_per_seed,
     load_trajectory,
@@ -41,11 +42,13 @@ def main() -> None:
     )
     parser.add_argument("--trajectory", type=Path, action="append", default=[])
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--dataset", choices=tuple(PAPER_TABLE2), default="REUTERS")
     args = parser.parse_args()
+    paper = PAPER_TABLE2[args.dataset]
 
     pooled, repeated = load_per_seed(args.per_seed)
-    summary = summarize_arms(pooled)
-    closest = closest_to_paper(pooled)
+    summary = summarize_arms(pooled, paper=paper)
+    closest = closest_to_paper(pooled, paper=paper)
     args.output.mkdir(parents=True, exist_ok=True)
     pooled.drop(columns="source").to_csv(
         args.output / "per_seed_pooled.csv", index=False
@@ -60,7 +63,9 @@ def main() -> None:
         )
         print(closest.round(4).to_string(index=False))
         if args.trajectory:
-            trajectory = summarize_trajectory(load_trajectory(args.trajectory))
+            trajectory = summarize_trajectory(
+                load_trajectory(args.trajectory), paper=paper
+            )
             trajectory.to_csv(args.output / "trajectory_summary.csv", index=False)
             reaching = trajectory["checkpoints_reaching_both"]
             seeds_with_one = int((reaching > 0).sum())

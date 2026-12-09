@@ -3,6 +3,8 @@ import pytest
 
 from pipeline.mvdec_seed_pool import (
     METRICS,
+    PAPER_REUTERS,
+    PAPER_TABLE2,
     closest_to_paper,
     load_per_seed,
     load_trajectory,
@@ -111,3 +113,10 @@ def test_trajectory_summary_finds_checkpoints_reaching_both(tmp_path):
     assert summary.loc[2, "checkpoints_reaching_both"] == 0
     assert summary.loc[2, "best_fused_acc"] == 0.80
     assert load_trajectory([]).empty
+
+
+def test_paper_table2_holds_every_dataset_with_all_three_rows():
+    assert set(PAPER_TABLE2) == {"REUTERS", "RCV1", "20NEWS"}
+    for rows in PAPER_TABLE2.values():
+        assert set(rows) == {"view1", "view2", "fused"}
+    assert PAPER_TABLE2["REUTERS"] == PAPER_REUTERS

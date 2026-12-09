@@ -15,12 +15,25 @@ import pandas as pd
 
 ROWS = ("view1", "view2", "fused")
 METRICS = tuple(f"{row}_{metric}" for row in ROWS for metric in ("acc", "nmi"))
-# MvDEC 2025 Table 2, REUTERS-10K (ACC, NMI).
-PAPER_REUTERS = {
-    "view1": (0.7642, 0.5999),
-    "view2": (0.6501, 0.5129),
-    "fused": (0.7813, 0.6141),
+# MvDEC 2025 Table 2 (ACC, NMI) per dataset.
+PAPER_TABLE2 = {
+    "REUTERS": {
+        "view1": (0.7642, 0.5999),
+        "view2": (0.6501, 0.5129),
+        "fused": (0.7813, 0.6141),
+    },
+    "RCV1": {
+        "view1": (0.6212, 0.3598),
+        "view2": (0.6235, 0.3659),
+        "fused": (0.7193, 0.4885),
+    },
+    "20NEWS": {
+        "view1": (0.4120, 0.4376),
+        "view2": (0.4086, 0.4032),
+        "fused": (0.4163, 0.4543),
+    },
 }
+PAPER_REUTERS = PAPER_TABLE2["REUTERS"]
 FUSED_EQUALS_VIEW1_TOLERANCE = 1e-3
 
 
