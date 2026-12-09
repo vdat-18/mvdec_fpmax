@@ -19,6 +19,7 @@ from pipeline.study_data import (
     tfidf_backbone,
     write_application_dekm_bundle,
     write_dekm_study_bundle,
+    write_study_bundle_like,
 )
 
 
@@ -170,11 +171,11 @@ def test_dekm_bundle_round_trip_keeps_rows_aligned(tmp_path, monkeypatch):
     assert int(np.load(bundle)["embedding_seed"]) == 42
 
 
-def _mvdec_artifact(tmp_path, y, *, true_labels=None):
+def _mvdec_artifact(tmp_path, y, *, true_labels=None, source="sha"):
     artifact = {
         "h_fused": np.arange(len(y) * 2, dtype=float).reshape(len(y), 2),
         "true_labels": y if true_labels is None else true_labels,
-        "source_sha256": "sha",
+        "source_sha256": source,
         "config": {"seed": 43},
     }
     path = tmp_path / "mvdec.pkl"
@@ -203,6 +204,33 @@ def test_mvdec_artifact_rejects_misordered_labels(tmp_path, monkeypatch):
 
     with pytest.raises(ValueError, match="labels"):
         write_dekm_study_bundle(path, "REUTERS", tmp_path, tmp_path / "m.npz", 6)
+
+
+def test_bundle_like_reuses_the_reference_rows_of_a_matching_bundle(
+    tmp_path, monkeypatch
+):
+    path, X, y = _dekm_fixture(tmp_path, monkeypatch)
+    reference = write_dekm_study_bundle(path, "REUTERS", tmp_path, tmp_path / "d.npz", 4)
+    mvdec = _mvdec_artifact(tmp_path, y)
+
+    bundle = write_study_bundle_like(mvdec, reference, tmp_path / "m.npz")
+    rows = np.load(reference)["row_index"]
+    data = load_dekm_study_bundle(bundle, n_rows=4)
+
+    np.testing.assert_allclose(
+        data.numeric.to_numpy(), np.arange(12, dtype=float).reshape(6, 2)[rows]
+    )
+    np.testing.assert_allclose(data.reference_df.to_numpy(), X[rows])
+    assert int(np.load(bundle)["embedding_seed"]) == 43
+
+
+def test_bundle_like_rejects_a_bundle_from_another_source(tmp_path, monkeypatch):
+    path, _, y = _dekm_fixture(tmp_path, monkeypatch)
+    reference = write_dekm_study_bundle(path, "REUTERS", tmp_path, tmp_path / "d.npz", 4)
+    mvdec = _mvdec_artifact(tmp_path, y, source="other")
+
+    with pytest.raises(ValueError, match="source"):
+        write_study_bundle_like(mvdec, reference, tmp_path / "m.npz")
 
 
 def test_dekm_bundle_rows_depend_only_on_row_seed(tmp_path, monkeypatch):

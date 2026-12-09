@@ -154,7 +154,7 @@ def write_dekm_study_bundle(
     """
 
     artifact = load_public_artifact(Path(artifact_path))
-    embedding, embedding_seed = _artifact_embedding(artifact, artifact_path)
+    embedding, embedding_seed = artifact_embedding(artifact, artifact_path)
     dataset = load_dekm_public_dataset(
         dataset_name,
         Path(dataset_root),
@@ -199,7 +199,41 @@ def write_dekm_study_bundle(
     return out_path
 
 
-def _artifact_embedding(artifact: object, path: Path) -> tuple[np.ndarray, int]:
+def write_study_bundle_like(
+    artifact_path: Path, reference_bundle: Path, out_path: Path
+) -> Path:
+    """Save an artifact's embedding on the rows of an existing study bundle.
+
+    The new bundle keeps the reference bundle's rows, tf-idf scoring space and
+    labels, so two backbones trained on the same source are scored on identical
+    objects without reloading the text source. The artifact must come from the
+    same source (``source_sha256``) as the reference bundle.
+    """
+
+    artifact = load_public_artifact(Path(artifact_path))
+    embedding, embedding_seed = artifact_embedding(artifact, artifact_path)
+    with np.load(Path(reference_bundle), allow_pickle=False) as bundle:
+        values = {key: bundle[key] for key in DEKM_BUNDLE_KEYS}
+    if artifact.get("source_sha256") != str(values["source_sha256"]):
+        msg = f"Artifact source differs from the reference bundle {reference_bundle}."
+        raise ValueError(msg)
+    rows = values["row_index"]
+    true_labels = artifact.get("true_labels")
+    if true_labels is not None and not np.array_equal(
+        np.asarray(true_labels)[rows], values["labels"]
+    ):
+        msg = "Artifact labels do not match the reference bundle's rows."
+        raise ValueError(msg)
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        out_path,
+        **{**values, "embedding": embedding[rows], "embedding_seed": np.array(embedding_seed)},
+    )
+    return out_path
+
+
+def artifact_embedding(artifact: object, path: Path) -> tuple[np.ndarray, int]:
     """Embedding and seed of a DEKM (``embedding``) or MvDEC (``h_fused``) artifact."""
 
     if isinstance(artifact, dict) and "embedding" in artifact:
