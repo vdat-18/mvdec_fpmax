@@ -22,7 +22,13 @@ Paper: `docs/2025_Multi-view Deep Embedded Clustering- Exploring a new dimension
   - RCV1 0.7000 / 0.5076 (paper 0.7193 / 0.4885). NMI vượt paper ở 3/3 seed.
   - 20NEWS (2 seed) 0.2260 / 0.2098, **thấp hơn cả View1 (0.4048 / 0.3870) lẫn View2 (0.2948 / 0.2545)**.
   - Nguyên nhân 20NEWS (không phải bug: fused đúng bằng `(h1 + h2) / 2`): trên REUTERS và RCV1, độ trải latent của View2 chỉ bằng 0.04-0.06 lần View1, nên trung bình gần như bằng View1. Trên 20NEWS latent View1 co nhỏ (độ trải 0.08-0.12, các dataset khác 0.45-0.66), View2 bằng 0.55-0.77 lần View1. Hai latent 10 chiều có trục không liên quan nhau, cộng theo từng toạ độ làm hỏng cấu trúc của cả hai. Phân cụm lại cùng latent với trọng số View1 0.9 / View2 0.1 cho lại đúng số của View1 (seed 42: 0.387 / 0.371). Trừ trung bình của View2 không đổi kết quả.
-  - Hệ quả: phép trung bình Eq. 4 chỉ "an toàn" khi View2 nhỏ tới mức không đóng góp gì. Câu hỏi còn mở: vì sao View1 co nhỏ trên 20NEWS.
+  - Hệ quả: phép trung bình Eq. 4 chỉ "an toàn" khi View2 nhỏ tới mức không đóng góp gì.
+  - Vì sao View1 co nhỏ trên 20NEWS (từ `training_log.csv`, eigenvalue lớn nhất của không gian fused mỗi vòng refine):
+    - Latent co lại ở mọi dataset, vì loss refine được lợi khi thu nhỏ latent. REUTERS và RCV1 dừng sau 17-19 vòng (số điểm đổi cụm dưới ngưỡng 1%), khi eigenvalue đã giảm khoảng 40 lần (REUTERS seed 42: 576 → 13).
+    - 20NEWS không bao giờ xuống dưới ngưỡng, nên chạy hết 1400 vòng (vì vậy mất 4-5h mỗi seed), eigenvalue giảm khoảng 1000 lần (488 → 0.5). Số điểm đổi cụm thấp nhất là 295/18846 (1.6%, ngưỡng là 188), sau đó lại tăng lên 2000-3500 khi latent tiếp tục co.
+    - DEKM đơn trên 20NEWS (`output/dekm_runs/20news/dekm_2021_.../seed_42`) cũng co (2503 → 8.8) nhưng dừng ở vòng 61 vì số điểm đổi cụm xuống dưới 1%.
+    - Suy luận (không có latent theo từng vòng để kiểm chứng): khi View1 co tới cỡ View2, không gian fused bị View2 chi phối dần, gán cụm dao động, nên không hội tụ và View1 co tiếp. Đây là vòng lặp tự củng cố, chỉ xảy ra khi bộ dữ liệu không hội tụ đủ nhanh (20NEWS có 20 cụm).
+    - Hướng sửa có cơ sở (chưa chạy): giới hạn số vòng refine của 20NEWS gần mức DEKM (khoảng 60), hoặc chuẩn hoá thang đo từng view trước khi lấy trung bình. Cả hai đều lệch khỏi mô tả của paper.
   - Bằng chứng: `docs/audit_evidence/mvdec_run_a_2026-12-10/` (`per_seed.csv`, `fusion_reweight_20news.txt`; `logs/` chỉ có ở máy, bị git-ignore).
 - Bằng chứng gộp: `docs/audit_evidence/mvdec_reuters_2026-12-08/` (pool_f, pool_t, pool_g, pool_h và raw).
 - Bản H trên `vandatzz` là bản trùng, không cần chờ.
