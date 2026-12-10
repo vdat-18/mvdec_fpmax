@@ -240,10 +240,55 @@ def view2_dense_fig2(image_shape, hidden_units, base_units=64):
     return Model(inputs, head)
 
 
+def view2_conv_fig2(image_shape, hidden_units, base_filters=64):
+    """Fig. 2's widths as a conv U-Net: 64-128-256-512 with a 1024 bottleneck.
+
+    Four levels of two convolutions each, four skips, and a joint head at full
+    resolution: a dense latent and a 1x1-conv reconstruction, both read from the
+    last feature map. The image is zero-padded to a multiple of 16 and cropped
+    back. Fig. 2 itself is dense; this is its conv analogue for images.
+    """
+
+    height, width, channels = image_shape
+    if height != width:
+        raise ValueError("view2_conv_fig2 needs square images.")
+    padded = -(-height // 16) * 16
+    before = (padded - height) // 2
+    padding = ((before, padded - height - before),) * 2
+    b = base_filters
+
+    def conv(units):
+        return layers.Conv2D(
+            units, 3, padding="same", activation="relu", kernel_initializer=INIT
+        )
+
+    inputs = layers.Input(shape=image_shape)
+    x = layers.ZeroPadding2D(padding)(inputs) if padded != height else inputs
+    skips = []
+    for units in (b, 2 * b, 4 * b, 8 * b):
+        x = conv(units)(conv(units)(x))
+        skips.append(x)
+        x = layers.MaxPooling2D(2)(x)
+    x = conv(16 * b)(conv(16 * b)(x))
+    for units, skip in zip((8 * b, 4 * b, 2 * b, b), reversed(skips), strict=True):
+        x = layers.Conv2DTranspose(
+            units, 2, strides=2, activation="relu", kernel_initializer=INIT
+        )(x)
+        x = conv(units)(conv(units)(layers.Concatenate()([x, skip])))
+    h = layers.Dense(hidden_units, kernel_initializer=INIT, name="view2_latent")(
+        layers.Flatten()(x)
+    )
+    y = layers.Conv2D(channels, 1, kernel_initializer=INIT)(x)
+    if padded != height:
+        y = layers.Cropping2D(padding)(y)
+    return Model(inputs, layers.Concatenate()([h, layers.Flatten()(y)]))
+
+
 ARCHITECTURES = {
     "conv": (view1_conv, view2_unet),
     "dense": (view1_dense, view2_dense_unet),
     "dense_fig2": (view1_dense, view2_dense_fig2),
+    "conv_fig2": (view1_conv, view2_conv_fig2),
 }
 
 

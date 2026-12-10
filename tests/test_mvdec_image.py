@@ -149,7 +149,8 @@ def test_run_mvdec_returns_latents_and_metrics_for_each_view(mvdec_image):
     assert all(np.isfinite(value) for value in result["metrics"].values())
 
 
-def test_run_mvdec_supports_the_dense_architecture(mvdec_image):
+@pytest.mark.parametrize("arch", ["dense", "dense_fig2", "conv_fig2"])
+def test_run_mvdec_supports_every_architecture(mvdec_image, arch):
     x, labels = _blobs()
 
     result = mvdec_image.run_mvdec(
@@ -161,7 +162,7 @@ def test_run_mvdec_supports_the_dense_architecture(mvdec_image):
         max_steps=2,
         update_interval=2,
         batch_size=16,
-        arch="dense",
+        arch=arch,
     )
 
     assert result["h_fused"].shape == (60, 3)
@@ -265,3 +266,28 @@ def test_fig2_view2_is_one_joint_head_over_four_skips(mvdec_image, name):
     ]
     assert max(widths[:-1]) == 1024  # 16 * 64 at the bottleneck
     assert widths[:8] == [64, 64, 128, 128, 256, 256, 512, 512]
+
+
+@pytest.mark.parametrize("name", ["MNIST", "USPS", "COIL20", "FRGC"])
+def test_conv_fig2_view2_uses_fig2_widths_and_four_skips(mvdec_image, name):
+    shape, n_clusters = mvdec_image.IMAGE_DATASETS[name]
+    model = mvdec_image.view2_conv_fig2(shape, n_clusters)
+    x = np.zeros((2, *shape), dtype=np.float32)
+
+    skips = [
+        layer
+        for layer in model.layers
+        if layer.__class__.__name__ == "Concatenate" and len(layer.input) == 2
+    ]
+    conv_widths = [
+        layer.filters for layer in model.layers if layer.__class__.__name__ == "Conv2D"
+    ]
+    assert model(x).shape == (2, n_clusters + int(np.prod(shape)))
+    assert len(skips) == 4 + 1  # four U-Net skips and the output layout
+    assert conv_widths[:8] == [64, 64, 128, 128, 256, 256, 512, 512]
+    assert 1024 in conv_widths
+
+
+def test_conv_fig2_rejects_non_square_images(mvdec_image):
+    with pytest.raises(ValueError, match="square"):
+        mvdec_image.view2_conv_fig2((8, 12, 1), 3)
