@@ -31,8 +31,7 @@ LOCAL_IMAGE_DATA = (
 REMOTE_IMAGE_DATA = "/datasets"
 SKLEARN_FETCH = {
     "RCV1": (
-        "from sklearn.datasets import fetch_rcv1; "
-        "fetch_rcv1(download_if_missing=True)"
+        "from sklearn.datasets import fetch_rcv1; fetch_rcv1(download_if_missing=True)"
     ),
     "20NEWS": (
         "from sklearn.datasets import fetch_20newsgroups; "
