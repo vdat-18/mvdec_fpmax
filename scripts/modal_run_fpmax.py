@@ -64,7 +64,7 @@ image = (
         "openpyxl",
     )
 )
-for name in BACKBONE_CONFIGS:
+for name in BACKBONE_CONFIGS if modal.is_local() else ():  # baked in at build
     folder = bundle_dir(name)
     if (LOCAL_REPO / folder).exists():
         image = image.add_local_dir(
