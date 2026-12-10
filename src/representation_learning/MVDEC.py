@@ -327,7 +327,7 @@ def main():
     parser.add_argument("--max-windows", type=int, default=MAX_REFINE_WINDOWS)
     parser.add_argument("--pretrain-epochs", type=int, default=200)
     args = parser.parse_args()
-    _, n_clusters = IMAGE_DATASETS[args.ds_name]
+    shape, n_clusters = IMAGE_DATASETS[args.ds_name]
     args.export_dir.mkdir(parents=True, exist_ok=True)
     for run in range(args.runs):
         seed = args.seed + run
@@ -336,6 +336,7 @@ def main():
         # global seed, and the bundle must hold the DEKM bundle's rows.
         tf.keras.utils.set_random_seed(seed)
         x, y = get_xy(args.ds_name, f"{args.dataset_root}/", shuffle_seed=seed)
+        x = x.reshape(len(x), *shape)  # USPS comes without a channel axis
         result = run_mvdec(
             x,
             y,

@@ -138,7 +138,7 @@ def test_main_exports_a_bundle_on_the_rows_the_seeded_shuffle_gives(
     mvdec_image, monkeypatch, tmp_path
 ):
 
-    base_x, base_y = _blobs(n_classes=20, per_class=2)
+    base_x, base_y = _blobs(n_classes=20, per_class=2, size=28)
 
     def seeded_get_xy(ds_name, dir_path, shuffle_seed):
         # Like utils.get_xy: the permutation depends on the global seed too.
@@ -168,7 +168,7 @@ def test_main_exports_a_bundle_on_the_rows_the_seeded_shuffle_gives(
 def test_main_caps_refinement_at_the_requested_windows(
     mvdec_image, monkeypatch, tmp_path, extra, max_steps
 ):
-    x, labels = _blobs(n_classes=20, per_class=2)
+    x, labels = _blobs(n_classes=20, per_class=2, size=28)
     seen = {}
 
     def fake_run(x, y, n_clusters, seed, pretrain_epochs, max_steps):
@@ -188,3 +188,21 @@ def test_main_caps_refinement_at_the_requested_windows(
     )  # fmt: skip
 
     assert seen["max_steps"] == max_steps
+
+
+def test_main_adds_the_channel_axis_to_usps_images(mvdec_image, monkeypatch, tmp_path):
+    rng = np.random.default_rng(0)
+    x = rng.uniform(size=(20, 16, 16)).astype(np.float32)  # as utils.get_xy gives
+    labels = np.arange(20) % 10
+    monkeypatch.setattr(mvdec_image, "get_xy", lambda *a, **k: (x, labels))
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["MVDEC.py", "USPS", "--seed", "1", "--runs", "1", "--export-dir",
+         str(tmp_path), "--pretrain-epochs", "1", "--max-windows", "1"],
+    )  # fmt: skip
+
+    mvdec_image.main()
+
+    data = load_dekm_study_bundle(tmp_path / "dekm_usps__seed-1.npz", n_rows=20)
+    assert data.numeric.shape == (20, 10)
