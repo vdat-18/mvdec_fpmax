@@ -18,6 +18,7 @@ import io
 import subprocess
 import sys
 import tarfile
+import tempfile
 from pathlib import Path
 
 import modal
@@ -49,9 +50,9 @@ if LOCAL_IMAGE_DATA.exists():
 app = modal.App("mvdec-run", image=image)
 
 
-def checkout(commit: str) -> Path:
-    """Clone the repository at ``commit`` and install it."""
-    repo = Path("/tmp/mvdec_fpmax")
+def checkout(commit: str, work: Path) -> Path:
+    """Clone the repository at ``commit`` under ``work`` and install it."""
+    repo = work / "repo"
     subprocess.run(["git", "clone", "-q", REPO_URL, str(repo)], check=True)
     subprocess.run(["git", "checkout", "-q", commit], cwd=repo, check=True)
     subprocess.run(
@@ -60,10 +61,11 @@ def checkout(commit: str) -> Path:
     return repo
 
 
-def run_logged(command: list[str], repo: Path, name: str, commit: str) -> bytes:
+def run_logged(
+    command: list[str], repo: Path, out: Path, name: str, commit: str
+) -> bytes:
     """Run ``command`` in ``repo`` logging to ``name``; tar the output directory."""
-    out = Path("/tmp/out")
-    out.mkdir(parents=True)
+    out.mkdir(parents=True, exist_ok=True)
     with (out / f"{name}.log").open("w", encoding="utf-8") as log:
         log.write(f"commit: {commit}\n")
         log.flush()
@@ -80,7 +82,8 @@ def run_logged(command: list[str], repo: Path, name: str, commit: str) -> bytes:
 @app.function(gpu="T4", timeout=4 * 60 * 60)
 def train_text_seed(dataset: str, protocol: str, commit: str, seed: int) -> bytes:
     """Train one text-dataset seed under ``protocol``."""
-    repo = checkout(commit)
+    work = Path(tempfile.mkdtemp())  # a warm container may serve several seeds
+    repo = checkout(commit, work)
     subprocess.run(
         [sys.executable, "scripts/fetch_dekm_release.py", "--datasets", dataset],
         cwd=repo,
@@ -104,15 +107,16 @@ def train_text_seed(dataset: str, protocol: str, commit: str, seed: int) -> byte
         "--dataset-root",
         "external_repos/DEKM/datasets",
         "--public-output-dir",
-        f"/tmp/out/seed_{seed}",
+        str(work / "out" / f"seed_{seed}"),
     ]
-    return run_logged(command, repo, f"{dataset}_seed_{seed}", commit)
+    return run_logged(command, repo, work / "out", f"{dataset}_seed_{seed}", commit)
 
 
 @app.function(gpu="T4", timeout=8 * 60 * 60)
 def train_image_seed(dataset: str, commit: str, seed: int) -> bytes:
     """Train one image-dataset seed with the image MvDEC."""
-    repo = checkout(commit)
+    work = Path(tempfile.mkdtemp())  # a warm container may serve several seeds
+    repo = checkout(commit, work)
     command = [
         sys.executable,
         "-u",
@@ -125,9 +129,9 @@ def train_image_seed(dataset: str, commit: str, seed: int) -> bytes:
         "--dataset-root",
         REMOTE_IMAGE_DATA,
         "--export-dir",
-        f"/tmp/out/seed_{seed}",
+        str(work / "out" / f"seed_{seed}"),
     ]
-    return run_logged(command, repo, f"{dataset}_seed_{seed}", commit)
+    return run_logged(command, repo, work / "out", f"{dataset}_seed_{seed}", commit)
 
 
 @app.local_entrypoint()
