@@ -28,7 +28,8 @@ Paper: `docs/2025_Multi-view Deep Embedded Clustering- Exploring a new dimension
     - 20NEWS không bao giờ xuống dưới ngưỡng, nên chạy hết 1400 vòng (vì vậy mất 4-5h mỗi seed), eigenvalue giảm khoảng 1000 lần (488 → 0.5). Số điểm đổi cụm thấp nhất là 295/18846 (1.6%, ngưỡng là 188), sau đó lại tăng lên 2000-3500 khi latent tiếp tục co.
     - DEKM đơn trên 20NEWS (`output/dekm_runs/20news/dekm_2021_.../seed_42`) cũng co (2503 → 8.8) nhưng dừng ở vòng 61 vì số điểm đổi cụm xuống dưới 1%.
     - Suy luận (không có latent theo từng vòng để kiểm chứng): khi View1 co tới cỡ View2, không gian fused bị View2 chi phối dần, gán cụm dao động, nên không hội tụ và View1 co tiếp. Đây là vòng lặp tự củng cố, chỉ xảy ra khi bộ dữ liệu không hội tụ đủ nhanh (20NEWS có 20 cụm).
-    - Hướng sửa có cơ sở (chưa chạy): giới hạn số vòng refine của 20NEWS gần mức DEKM (khoảng 60), hoặc chuẩn hoá thang đo từng view trước khi lấy trung bình. Cả hai đều lệch khỏi mô tả của paper.
+    - Hướng sửa: giới hạn số vòng refine gần mức DEKM (khoảng 60), hoặc chuẩn hoá thang đo từng view trước khi lấy trung bình. Cả hai đều lệch khỏi mô tả của paper.
+  - **Đã chạy hướng giới hạn 60 vòng (2026-12-10, protocol `mvdec_2025_view2_direct_23_split_cap60_windows_v1`, commit `cf44fe1`, Modal T4, seed 42-44, `scripts/modal_run_mvdec.py`): fused hồi phục.** Fused trung bình 0.4106 / 0.4305 (Run A gốc 0.2260 / 0.2098; paper 0.4163 / 0.4543). View1 0.4110 / 0.4301 (paper 0.4120 / 0.4376), View2 0.2294 / 0.2117. Latent View2 chỉ còn bằng 0.08 lần View1, nên fused lại bằng View1 ở 3/3 seed, giống REUTERS và RCV1. Seed 42 vượt ACC paper (0.4259) nhưng NMI vẫn dưới (0.4365); 0/3 seed đạt cả hai. Ở vòng 60, số điểm đổi cụm là 184-309, sát ngưỡng dừng 188. Mỗi seed mất khoảng 22 phút trên T4. Bằng chứng: `docs/audit_evidence/mvdec_run_a_cap60_20news_2026-12-10/per_seed.csv`; output đầy đủ ở `artifacts/modal_out/run_a_cap60_20news/` (git-ignored).
   - Bằng chứng: `docs/audit_evidence/mvdec_run_a_2026-12-10/` (`per_seed.csv`, `fusion_reweight_20news.txt`; `logs/` chỉ có ở máy, bị git-ignore).
 - Bằng chứng gộp: `docs/audit_evidence/mvdec_reuters_2026-12-08/` (pool_f, pool_t, pool_g, pool_h và raw).
 - Bản H trên `vandatzz` là bản trùng, không cần chờ.
@@ -83,7 +84,8 @@ Chi tiết từng thí nghiệm nằm ở `MVDEC_HYPOTHESIS_TESTS_2026-10-24.md`
 | Run C: Run A thêm seed 52-91 | Xong 22:14 ngày 2026-12-07 trên `datnguyends/mvdec-figure2-head-fused-s52-91`; kết quả gộp ở "Kết quả Run C" |
 | Run E: Run A thêm seed 92-131 | Xong sáng 2026-12-08 trên `vandatzz/mvdec-figure2-head-fused-s92-131`; notebook `notebooks/mvdec_2025_figure2_head_fused_reuters_seeds92_131_kaggle.ipynb`; kết quả gộp ở "Kết quả Run E" |
 | Nhiều seed cho DEKM_F đứng riêng (hơn 3 seed) | Cần để biết đuôi phân phối có chạm 0.78 / 0.61 không |
-| 20NEWS seed 44 của Run A | Bị cắt ở trần 12h; cần một kernel riêng khoảng 4-5h GPU. Fused 20NEWS đang sụp (xem mục 1) |
+| 20NEWS seed 44 của Run A (1400 vòng) | Bị cắt ở trần 12h. Không cần chạy lại: bản giới hạn 60 vòng đã có đủ 3 seed (xem mục 1) |
+| Chọn bản 20NEWS cho paper FPMax | Run A gốc (fused sụp) hay bản giới hạn 60 vòng (fused = View1); cần ghi rõ độ lệch khỏi paper |
 | Air-pollution (Sec. 5, Table 4-5) | CSV tác giả gửi đúng schema 3765 × 13 nhưng không ra được số của paper; cần dựng lại pipeline địa lý |
 
 ## 5. Hai run trên Kaggle (2026-12-07): cả A và B đã xong
