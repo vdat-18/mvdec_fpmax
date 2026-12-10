@@ -246,3 +246,22 @@ def test_main_adds_the_channel_axis_to_usps_images(mvdec_image, monkeypatch, tmp
 
     data = load_dekm_study_bundle(tmp_path / "dekm_usps__seed-1.npz", n_rows=20)
     assert data.numeric.shape == (20, 10)
+
+
+@pytest.mark.parametrize("name", ["MNIST", "USPS", "COIL20", "FRGC"])
+def test_fig2_view2_is_one_joint_head_over_four_skips(mvdec_image, name):
+    shape, n_clusters = mvdec_image.IMAGE_DATASETS[name]
+    model = mvdec_image.view2_dense_fig2(shape, n_clusters)
+    x = np.zeros((2, *shape), dtype=np.float32)
+
+    skips = [
+        layer for layer in model.layers if layer.__class__.__name__ == "Concatenate"
+    ]
+    assert model(x).shape == (2, n_clusters + int(np.prod(shape)))
+    assert len(skips) == 4
+    assert model.layers[-1].name == "view2_joint_head"
+    widths = [
+        layer.units for layer in model.layers if layer.__class__.__name__ == "Dense"
+    ]
+    assert max(widths[:-1]) == 1024  # 16 * 64 at the bottleneck
+    assert widths[:8] == [64, 64, 128, 128, 256, 256, 512, 512]

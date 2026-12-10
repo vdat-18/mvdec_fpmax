@@ -199,9 +199,51 @@ def view2_dense_unet(image_shape, hidden_units):
     return Model(inputs, layers.Concatenate()([h, y]))
 
 
+def view2_dense_fig2(image_shape, hidden_units, base_units=64):
+    """MvDEC Fig. 2 View2 on flattened pixels, as MVDEC_dense.py builds it.
+
+    A dense U-Net 64-128-256-512-1024 with four skips that ends in one linear
+    head of ``hidden_units + n_pixels`` outputs ([latent, pixels]).
+    """
+
+    n_pixels = int(np.prod(image_shape))
+    b = base_units
+
+    def dense(units):
+        return layers.Dense(units, activation="relu", kernel_initializer=INIT)
+
+    inputs = layers.Input(shape=image_shape)
+    x = layers.Flatten()(inputs)
+    skips = []
+    for units in (b, 2 * b, 4 * b, 8 * b):
+        x = dense(units)(dense(units)(x))
+        skips.append(x)
+    x = dense(8 * b)(dense(16 * b)(x))  # bottleneck, then the first decoder layer
+    x = dense(4 * b)(x)
+    x = layers.Concatenate()([x, skips[3]])
+    x = dense(8 * b)(x)
+    x = dense(4 * b)(x)
+    x = dense(2 * b)(x)
+    x = layers.Concatenate()([x, skips[2]])
+    x = dense(4 * b)(x)
+    x = dense(2 * b)(x)
+    x = dense(b)(x)
+    x = layers.Concatenate()([x, skips[1]])
+    x = dense(2 * b)(x)
+    x = dense(b)(x)
+    x = dense(b // 2)(x)
+    x = layers.Concatenate()([x, skips[0]])
+    x = dense(b)(x)
+    head = layers.Dense(
+        hidden_units + n_pixels, kernel_initializer=INIT, name="view2_joint_head"
+    )(x)
+    return Model(inputs, head)
+
+
 ARCHITECTURES = {
     "conv": (view1_conv, view2_unet),
     "dense": (view1_dense, view2_dense_unet),
+    "dense_fig2": (view1_dense, view2_dense_fig2),
 }
 
 
