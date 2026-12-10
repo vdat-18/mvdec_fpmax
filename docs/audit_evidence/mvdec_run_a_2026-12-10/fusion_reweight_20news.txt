@@ -1,0 +1,15 @@
+K-Means (n_init=10, random_state=0) on saved Run A latents, 20NEWS, ACC / NMI.
+Run A fused = exact (h1 + h2) / 2 (checked with np.allclose).
+
+20NEWS seed 42
+  view1                  0.386 / 0.375
+  view2                  0.308 / 0.289
+  avg (Run A)            0.201 / 0.157
+  view1 0.9 / view2 0.1  0.387 / 0.371
+  view2 centered avg     0.201 / 0.157
+20NEWS seed 43
+  view1                  0.410 / 0.396
+  view2                  0.284 / 0.228
+  avg (Run A)            0.252 / 0.262
+  view1 0.9 / view2 0.1  0.410 / 0.394
+  view2 centered avg     0.252 / 0.262

@@ -17,6 +17,13 @@ Paper: `docs/2025_Multi-view Deep Embedded Clustering- Exploring a new dimension
 - Hướng "View2 huấn luyện giống View1 (cùng init, loss, lịch)": đã được phủ bởi các lần chạy có sẵn, không cần run mới. View2 độc lập kiểu DEKM (View1 đóng băng + View2 pretrain riêng): 20 seed, View2 tốt nhất 0.5697/0.4537; stem rộng 256: View2 0.7251/0.5341 (seed 42, khớp dòng View2 của paper) nhưng fused vẫn 0.591 NMI; Run H: View2 cỡ DEKM 0.52/0.31. Khi View2 mạnh, fused vẫn không vượt View1, nên không còn hướng nào chưa thử mà có cơ sở để kỳ vọng.
 - Run cuối (2026-12-09, `vandatzz/mvdec-dekm-plain-autoencoder-view2`, commit `e6404d0`, 20 seed): View2 là autoencoder DEKM không skip, huấn luyện chung như View1. **View2 đạt dòng View2 của paper ở 3/20 seed** (View2 trung bình 0.677/0.447, cao nhất 0.811/0.554; paper 0.6501/0.5129). Nhưng cả hai view cùng yếu đi (View1 trung bình 0.673/0.439), fused ≈ View1 ≈ View2 (fused trung bình 0.673/0.439, cao nhất 0.813/0.555), fused hơn View1 ở 10/20 seed với mức không đáng kể (±0.01), **0/20 seed đạt hàng Fused**. Vậy hai view mạnh ngang nhau cũng không tạo ra mẫu "fused > cả hai" của paper. Bằng chứng: `pool_pa/`.
 - **RCV1 (2026-12-09, `datnguyends/mvdec-rcv1-view2-arms`, commit `d9d9d20`, seed 42-46): hàng Fused của paper đạt được.** Run A fused trung bình 0.7157 / 0.5188 (paper 0.7193 / 0.4885): NMI vượt paper ở 5/5 seed, cả ACC lẫn NMI ở 2/5 seed (43, 45; seed 45: 0.7769 / 0.5476). Nhưng fused = View1 ở 5/5 seed, và View1 của mình (0.7156 / 0.5186) cao hơn hẳn dòng View1 của paper (0.6212 / 0.3598, chép từ DEKM_F). View2 Run A yếu (0.37 / 0.11). Vậy đạt số Fused nhưng không có lợi ích fusion. Bằng chứng: `docs/audit_evidence/mvdec_rcv1_2026-12-09/`.
+- **Run A chạy lại từ đầu, 3 dataset (2026-12-10, `datnguyends/mvdec-run-a-three-datasets`, commit `d9d9d20`, seed 42-44).** Run A là MvDEC chính thức cho paper FPMax. Kernel bị Kaggle cắt ở trần 12h nên có 8/9 run: 20NEWS seed 44 mới refine 700/1400 vòng. Mỗi seed 20NEWS mất 4-5h, REUTERS và RCV1 khoảng 6 phút. Fused ACC / NMI trung bình:
+  - REUTERS 0.7536 / 0.5488 (paper 0.7813 / 0.6141). Seed 42 trùng lần chạy cũ; seed 43 có NMI thấp (0.468).
+  - RCV1 0.7000 / 0.5076 (paper 0.7193 / 0.4885). NMI vượt paper ở 3/3 seed.
+  - 20NEWS (2 seed) 0.2260 / 0.2098, **thấp hơn cả View1 (0.4048 / 0.3870) lẫn View2 (0.2948 / 0.2545)**.
+  - Nguyên nhân 20NEWS (không phải bug: fused đúng bằng `(h1 + h2) / 2`): trên REUTERS và RCV1, độ trải latent của View2 chỉ bằng 0.04-0.06 lần View1, nên trung bình gần như bằng View1. Trên 20NEWS latent View1 co nhỏ (độ trải 0.08-0.12, các dataset khác 0.45-0.66), View2 bằng 0.55-0.77 lần View1. Hai latent 10 chiều có trục không liên quan nhau, cộng theo từng toạ độ làm hỏng cấu trúc của cả hai. Phân cụm lại cùng latent với trọng số View1 0.9 / View2 0.1 cho lại đúng số của View1 (seed 42: 0.387 / 0.371). Trừ trung bình của View2 không đổi kết quả.
+  - Hệ quả: phép trung bình Eq. 4 chỉ "an toàn" khi View2 nhỏ tới mức không đóng góp gì. Câu hỏi còn mở: vì sao View1 co nhỏ trên 20NEWS.
+  - Bằng chứng: `docs/audit_evidence/mvdec_run_a_2026-12-10/` (`per_seed.csv`, `fusion_reweight_20news.txt`, `logs/`).
 - Bằng chứng gộp: `docs/audit_evidence/mvdec_reuters_2026-12-08/` (pool_f, pool_t, pool_g, pool_h và raw).
 - Bản H trên `vandatzz` là bản trùng, không cần chờ.
 
@@ -70,7 +77,7 @@ Chi tiết từng thí nghiệm nằm ở `MVDEC_HYPOTHESIS_TESTS_2026-10-24.md`
 | Run C: Run A thêm seed 52-91 | Xong 22:14 ngày 2026-12-07 trên `datnguyends/mvdec-figure2-head-fused-s52-91`; kết quả gộp ở "Kết quả Run C" |
 | Run E: Run A thêm seed 92-131 | Xong sáng 2026-12-08 trên `vandatzz/mvdec-figure2-head-fused-s92-131`; notebook `notebooks/mvdec_2025_figure2_head_fused_reuters_seeds92_131_kaggle.ipynb`; kết quả gộp ở "Kết quả Run E" |
 | Nhiều seed cho DEKM_F đứng riêng (hơn 3 seed) | Cần để biết đuôi phân phối có chạm 0.78 / 0.61 không |
-| 20NEWS, RCV1 theo hướng mới | Chỉ làm sau khi REUTERS rõ |
+| 20NEWS seed 44 của Run A | Bị cắt ở trần 12h; cần một kernel riêng khoảng 4-5h GPU. Fused 20NEWS đang sụp (xem mục 1) |
 | Air-pollution (Sec. 5, Table 4-5) | CSV tác giả gửi đúng schema 3765 × 13 nhưng không ra được số của paper; cần dựng lại pipeline địa lý |
 
 ## 5. Hai run trên Kaggle (2026-12-07): cả A và B đã xong
