@@ -1,9 +1,11 @@
 """MvDEC on the image datasets: DEKM conv View1 plus a conv U-Net View2.
 
 The text datasets use MVDEC_dense.py. For images the MvDEC paper defines no
-architecture, so this is an extension, not a reproduction: View1 is the DEKM
-image autoencoder (``DEKM.py``), View2 is a U-Net with skip connections, and the
-two latents are averaged (Eq. 4). Training follows the Run A recipe of
+architecture, so this is an extension, not a reproduction. Two architectures:
+``conv`` (View1 is the DEKM image autoencoder of ``DEKM.py``, View2 a conv U-Net
+with skip connections) and ``dense`` (the text MvDEC networks on flattened
+pixels: View1 a 500-500-2000 autoencoder, View2 its skip-connected U-Net). In both
+the two latents are averaged (Eq. 4). Training follows the Run A recipe of
 MVDEC_dense.py: both views are pretrained as autoencoders, then refined jointly
 with L1 (reconstruction of both views) plus L4 (DEKM's greedy loss on the fused
 latent). Refinement stops once under 0.1% of the samples change cluster, or after
@@ -159,6 +161,50 @@ def view2_unet(image_shape, hidden_units, base_filters=16):
     return Model(inputs, layers.Concatenate()([h, layers.Flatten()(y)]))
 
 
+DENSE_WIDTHS = (500, 500, 2000)  # DEKM_dense / MvDEC text widths
+
+
+def view1_dense(image_shape, hidden_units):
+    """DEKM_dense autoencoder on flattened pixels; output is [latent, pixels]."""
+
+    n_pixels = int(np.prod(image_shape))
+    inputs = layers.Input(shape=image_shape)
+    x = layers.Flatten()(inputs)
+    for width in DENSE_WIDTHS:
+        x = layers.Dense(width, activation="relu", kernel_initializer=INIT)(x)
+    h = layers.Dense(hidden_units, kernel_initializer=INIT, name="view1_latent")(x)
+    x = h
+    for width in reversed(DENSE_WIDTHS):
+        x = layers.Dense(width, activation="relu", kernel_initializer=INIT)(x)
+    y = layers.Dense(n_pixels, kernel_initializer=INIT)(x)
+    return Model(inputs, layers.Concatenate()([h, y]))
+
+
+def view2_dense_unet(image_shape, hidden_units):
+    """The text View2: the same widths with a skip from each encoder layer."""
+
+    n_pixels = int(np.prod(image_shape))
+    inputs = layers.Input(shape=image_shape)
+    x = layers.Flatten()(inputs)
+    skips = []
+    for width in DENSE_WIDTHS:
+        x = layers.Dense(width, activation="relu", kernel_initializer=INIT)(x)
+        skips.append(x)
+    h = layers.Dense(hidden_units, kernel_initializer=INIT, name="view2_latent")(x)
+    x = h
+    for width, skip in zip(reversed(DENSE_WIDTHS), reversed(skips), strict=True):
+        x = layers.Dense(width, activation="relu", kernel_initializer=INIT)(x)
+        x = layers.Concatenate()([x, skip])
+    y = layers.Dense(n_pixels, kernel_initializer=INIT)(x)
+    return Model(inputs, layers.Concatenate()([h, y]))
+
+
+ARCHITECTURES = {
+    "conv": (view1_conv, view2_unet),
+    "dense": (view1_dense, view2_dense_unet),
+}
+
+
 def reconstruction_loss(x_true, view_output, hidden_units):
     """Mean squared error per sample between the image and a view's reconstruction."""
 
@@ -279,13 +325,15 @@ def run_mvdec(
     max_steps=MAX_REFINE_WINDOWS * UPDATE_INTERVAL,
     update_interval=UPDATE_INTERVAL,
     batch_size=256,
+    arch="conv",
 ):
     """Pretrain and refine both views on ``x``; returns latents, metrics, stop."""
 
     hidden_units = n_clusters
     tf.keras.utils.set_random_seed(seed)
-    model1 = view1_conv(x.shape[1:], hidden_units)
-    model2 = view2_unet(x.shape[1:], hidden_units)
+    build_view1, build_view2 = ARCHITECTURES[arch]
+    model1 = build_view1(x.shape[1:], hidden_units)
+    model2 = build_view2(x.shape[1:], hidden_units)
     for model in (model1, model2):
         pretrain(model, x, hidden_units, pretrain_epochs, batch_size, seed)
     stop_reason, steps = refine(
@@ -324,6 +372,7 @@ def main():
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--export-dir", type=Path, required=True)
     parser.add_argument("--dataset-root", type=Path, default=Path("datasets"))
+    parser.add_argument("--arch", choices=tuple(ARCHITECTURES), default="conv")
     parser.add_argument("--max-windows", type=int, default=MAX_REFINE_WINDOWS)
     parser.add_argument("--pretrain-epochs", type=int, default=200)
     args = parser.parse_args()
@@ -344,6 +393,7 @@ def main():
             seed,
             args.pretrain_epochs,
             max_steps=args.max_windows * UPDATE_INTERVAL,
+            arch=args.arch,
         )
         stem = f"mvdec_{args.ds_name.lower()}__seed-{seed}"
         save_study_bundle(
@@ -365,7 +415,8 @@ def main():
             f"{key}:{value:.4f}" for key, value in result["metrics"].items()
         )
         line = (
-            f"run {run + 1}/{args.runs}; dataset:{args.ds_name}; seed:{seed}; {line}; "
+            f"run {run + 1}/{args.runs}; dataset:{args.ds_name}; arch:{args.arch}; "
+            f"seed:{seed}; {line}; "
             f"stop:{result['stop_reason']}@{result['steps']}; "
             f"time:{time.time() - started:.0f}s"
         )

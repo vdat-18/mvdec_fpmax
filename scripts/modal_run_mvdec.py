@@ -6,7 +6,7 @@ Text datasets run ``MVDEC_dense.py`` under a protocol; image datasets run
 notebooks: clone the repository at a pinned commit, install it, fetch the data,
 then train one seed.
 
-Usage:
+Usage (image datasets take --arch conv|dense):
     modal run scripts/modal_run_mvdec.py --dataset 20NEWS \
         --protocol mvdec_2025_view2_direct_23_split_cap60_windows_v1 \
         --commit <sha> --seeds 42,43,44 --out artifacts/modal_out/<name>
@@ -113,8 +113,8 @@ def train_text_seed(dataset: str, protocol: str, commit: str, seed: int) -> byte
 
 
 @app.function(gpu="T4", timeout=8 * 60 * 60)
-def train_image_seed(dataset: str, commit: str, seed: int) -> bytes:
-    """Train one image-dataset seed with the image MvDEC."""
+def train_image_seed(dataset: str, commit: str, seed: int, arch: str) -> bytes:
+    """Train one image-dataset seed with the image MvDEC (``arch``: conv|dense)."""
     work = Path(tempfile.mkdtemp())  # a warm container may serve several seeds
     repo = checkout(commit, work)
     command = [
@@ -126,6 +126,8 @@ def train_image_seed(dataset: str, commit: str, seed: int) -> bytes:
         "1",
         "--seed",
         str(seed),
+        "--arch",
+        arch,
         "--dataset-root",
         REMOTE_IMAGE_DATA,
         "--export-dir",
@@ -135,7 +137,14 @@ def train_image_seed(dataset: str, commit: str, seed: int) -> bytes:
 
 
 @app.local_entrypoint()
-def main(dataset: str, commit: str, seeds: str, out: str, protocol: str = ""):
+def main(
+    dataset: str,
+    commit: str,
+    seeds: str,
+    out: str,
+    protocol: str = "",
+    arch: str = "conv",
+):
     seed_list = [int(seed) for seed in seeds.split(",")]
     if dataset in TEXT_DATASETS:
         if not protocol:
@@ -145,7 +154,7 @@ def main(dataset: str, commit: str, seeds: str, out: str, protocol: str = ""):
     elif dataset in IMAGE_DATASETS:
         if not LOCAL_IMAGE_DATA.exists():
             raise FileNotFoundError(f"Image data not found: {LOCAL_IMAGE_DATA}")
-        jobs = [(dataset, commit, seed) for seed in seed_list]
+        jobs = [(dataset, commit, seed, arch) for seed in seed_list]
         results = train_image_seed.starmap(jobs)
     else:
         raise ValueError(f"dataset must be one of {TEXT_DATASETS + IMAGE_DATASETS}")

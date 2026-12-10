@@ -31,6 +31,27 @@ def test_both_views_share_the_output_layout_on_every_dataset(mvdec_image, name):
     assert mvdec_image.view2_unet(shape, n_clusters)(x).shape == expected
 
 
+@pytest.mark.parametrize("name", ["MNIST", "USPS", "COIL20", "FRGC"])
+def test_dense_views_share_the_output_layout_on_every_dataset(mvdec_image, name):
+    shape, n_clusters = mvdec_image.IMAGE_DATASETS[name]
+    x = np.zeros((2, *shape), dtype=np.float32)
+    expected = (2, n_clusters + int(np.prod(shape)))
+    build_view1, build_view2 = mvdec_image.ARCHITECTURES["dense"]
+
+    assert build_view1(shape, n_clusters)(x).shape == expected
+    assert build_view2(shape, n_clusters)(x).shape == expected
+
+
+def test_view2_dense_has_a_skip_from_each_encoder_layer(mvdec_image):
+    model = mvdec_image.view2_dense_unet((8, 8, 1), 3)
+
+    concatenations = [
+        layer for layer in model.layers if layer.__class__.__name__ == "Concatenate"
+    ]
+
+    assert len(concatenations) == len(mvdec_image.DENSE_WIDTHS) + 1  # + output
+
+
 def test_view2_rejects_non_square_images(mvdec_image):
     with pytest.raises(ValueError, match="square"):
         mvdec_image.view2_unet((8, 12, 1), 3)
@@ -128,6 +149,25 @@ def test_run_mvdec_returns_latents_and_metrics_for_each_view(mvdec_image):
     assert all(np.isfinite(value) for value in result["metrics"].values())
 
 
+def test_run_mvdec_supports_the_dense_architecture(mvdec_image):
+    x, labels = _blobs()
+
+    result = mvdec_image.run_mvdec(
+        x,
+        labels,
+        3,
+        seed=0,
+        pretrain_epochs=1,
+        max_steps=2,
+        update_interval=2,
+        batch_size=16,
+        arch="dense",
+    )
+
+    assert result["h_fused"].shape == (60, 3)
+    assert all(np.isfinite(value) for value in result["metrics"].values())
+
+
 def _run_main(mvdec_image, monkeypatch, *args):
     argv = ["MVDEC.py", "COIL20", "--dataset-root", "unused", *args]
     monkeypatch.setattr(sys, "argv", argv)
@@ -171,7 +211,7 @@ def test_main_caps_refinement_at_the_requested_windows(
     x, labels = _blobs(n_classes=20, per_class=2, size=28)
     seen = {}
 
-    def fake_run(x, y, n_clusters, seed, pretrain_epochs, max_steps):
+    def fake_run(x, y, n_clusters, seed, pretrain_epochs, max_steps, arch):
         seen["max_steps"] = max_steps
         embedding = np.zeros((len(x), n_clusters), np.float32)
         return {
