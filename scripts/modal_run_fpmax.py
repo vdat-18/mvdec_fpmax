@@ -75,7 +75,7 @@ volume = modal.Volume.from_name(VOLUME_NAME, create_if_missing=True)
 
 
 @app.function(
-    cpu=1.0, memory=4096, timeout=12 * 60 * 60, volumes={VOLUME_MOUNT: volume}
+    cpu=1.0, memory=8192, timeout=12 * 60 * 60, volumes={VOLUME_MOUNT: volume}
 )
 def run_shard(
     backbone: str,
