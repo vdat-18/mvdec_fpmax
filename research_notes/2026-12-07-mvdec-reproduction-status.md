@@ -23,7 +23,7 @@ Paper: `docs/2025_Multi-view Deep Embedded Clustering- Exploring a new dimension
   - 20NEWS (2 seed) 0.2260 / 0.2098, **thấp hơn cả View1 (0.4048 / 0.3870) lẫn View2 (0.2948 / 0.2545)**.
   - Nguyên nhân 20NEWS (không phải bug: fused đúng bằng `(h1 + h2) / 2`): trên REUTERS và RCV1, độ trải latent của View2 chỉ bằng 0.04-0.06 lần View1, nên trung bình gần như bằng View1. Trên 20NEWS latent View1 co nhỏ (độ trải 0.08-0.12, các dataset khác 0.45-0.66), View2 bằng 0.55-0.77 lần View1. Hai latent 10 chiều có trục không liên quan nhau, cộng theo từng toạ độ làm hỏng cấu trúc của cả hai. Phân cụm lại cùng latent với trọng số View1 0.9 / View2 0.1 cho lại đúng số của View1 (seed 42: 0.387 / 0.371). Trừ trung bình của View2 không đổi kết quả.
   - Hệ quả: phép trung bình Eq. 4 chỉ "an toàn" khi View2 nhỏ tới mức không đóng góp gì. Câu hỏi còn mở: vì sao View1 co nhỏ trên 20NEWS.
-  - Bằng chứng: `docs/audit_evidence/mvdec_run_a_2026-12-10/` (`per_seed.csv`, `fusion_reweight_20news.txt`, `logs/`).
+  - Bằng chứng: `docs/audit_evidence/mvdec_run_a_2026-12-10/` (`per_seed.csv`, `fusion_reweight_20news.txt`; `logs/` chỉ có ở máy, bị git-ignore).
 - Bằng chứng gộp: `docs/audit_evidence/mvdec_reuters_2026-12-08/` (pool_f, pool_t, pool_g, pool_h và raw).
 - Bản H trên `vandatzz` là bản trùng, không cần chờ.
 
