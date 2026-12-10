@@ -47,7 +47,7 @@ Mọi phương pháp được chấm cùng một cách.
 | Dữ liệu | Chỉ số chính | Chỉ số phụ |
 |---|---|---|
 | Văn bản | **ACC, NMI** (giống paper DEKM) + ARI | Silhouette trên tf-idf gốc. Trung lập giữa DEKM và DEKM + FP-Max (cả hai phân cụm trên embedding). Riêng K-Means truyền thống phân cụm ngay trên tf-idf nên được "sân nhà": silhouette của nó cao hơn DEKM dù ACC thấp hơn nhiều (REUTERS: 3,40 so với 2,33; ACC 55 so với 76) |
-| Tiki | Silhouette, DB, CH tính trên **hai không gian**: (a) 7 cột gốc, có lợi cho K-Means; (b) 7 cột + FP-Max, có lợi cho FP-Max | Độ ổn định giữa 10 lần chạy; diễn giải cụm bằng itemset |
+| Tiki | Silhouette, DB, CH tính trên **hai không gian**: (a) 7 cột gốc, có lợi cho K-Means; (b) 7 cột + FP-Max, có lợi cho FP-Max | Độ ổn định giữa 3 lần chạy; diễn giải cụm bằng itemset |
 
 **Quy tắc:**
 - Silhouette dùng để **chọn** tham số và cột FP-Max.
@@ -56,10 +56,10 @@ Mọi phương pháp được chấm cùng một cách.
 
 ## 5. Thống kê
 
-- 10 lần chạy (DEKM seed 42–51 với văn bản; seed 0–9 với Tiki).
-- Báo trung bình ± độ lệch chuẩn.
-- Kiểm định **Wilcoxon theo cặp trên 10 lần chạy, làm riêng cho từng bộ dữ liệu**, rồi hiệu chỉnh Holm.
-- Khi so với paper DEKM, báo thêm trung bình 3 seed đầu (đúng số lần như tác giả).
+- **3 lần chạy** (DEKM seed 42–44 với văn bản; seed 0–2 với Tiki). Số lần chạy bằng số lần tác giả DEKM dùng. (Sửa ngày 07/12/2026; trước đó là 10 lần.)
+- Backbone là **DEKM**, không phải DEKM_F (bundle ở `output/dekm_bundles`).
+- Báo trung bình ± độ lệch chuẩn, và số seed mà FP-Max thắng DEKM (ví dụ 3/3).
+- Với 3 seed, Wilcoxon theo cặp không thể cho p < 0,05 (p nhỏ nhất là 0,25). Vì vậy kết luận chỉ mang tính mô tả: FP-Max thắng ở bao nhiêu seed và chênh lệch trung bình bao nhiêu. Không viết "có ý nghĩa thống kê".
 
 ## 6. Bảng chính trong paper (khung)
 
@@ -76,7 +76,7 @@ Mọi phương pháp được chấm cùng một cách.
 
 | Kết quả | Kết luận |
 |---|---|
-| Dòng FP-Max > DEKM, có ý nghĩa thống kê | FP-Max cải thiện DEKM |
+| Dòng FP-Max > DEKM ở cả 3 seed | FP-Max cải thiện DEKM (mô tả, chưa kiểm định được với 3 seed) |
 | Chỉ giới hạn trên > DEKM | FP-Max có tiềm năng, nhưng chọn tham số không dùng nhãn chưa trúng |
 | Không hơn | FP-Max không giúp trên embedding đã gọn sẵn. Kèm phần diễn giải cụm trên Tiki |
 
@@ -96,7 +96,7 @@ Mọi phương pháp được chấm cùng một cách.
 |---|---|---|
 | 1 | DEKM 10 seed × 3 bộ (Kaggle GPU) | ✅ Xong, khớp paper |
 | 2 | Dòng 2 và 3 trên văn bản, lưới 153 tổ hợp | ⏳ Đang chạy |
-| 3 | Dòng 1: K-Means trên tf-idf gốc (cùng 2.000 bài, 10 seed) | Chưa làm. Nhanh |
+| 3 | Dòng 1: K-Means trên tf-idf gốc (cùng 2.000 bài, 3 seed) | Chưa làm. Nhanh |
 | 4 | Tiki với lưới 153 tổ hợp (hiện chạy lưới cũ 28 tổ hợp) | Chưa làm. Chạy sau khi UCI xong |
 | 5 | Tiki: silhouette/DB/CH trên hai không gian (Euclid trên 7 cột gốc; 7 cột + FP-Max) | Chưa làm. Tính lại từ nhãn đã lưu |
 | 6 | Script tổng hợp: tự chọn, FFS, giới hạn trên, Wilcoxon theo seed, heatmap | Chưa làm |

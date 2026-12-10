@@ -6,8 +6,11 @@ import pytest
 
 from pipeline.clustering import compute_mixed_gower_distance
 from pipeline.reference_evaluation import (
+    balanced_neighbour_purity,
+    build_neighbour_graph,
     build_reference_distance,
     gower_distance_matrix,
+    neighbour_purity_score,
     pairwise_ari_stability,
     score_internal,
 )
@@ -171,3 +174,79 @@ def test_euclidean_reference_space_uses_plain_distances() -> None:
 
     assert space.distance[0, 1] == pytest.approx(5.0)
     assert space.distance[0, 2] == pytest.approx(1.0)
+
+
+def test_neighbour_graph_excludes_self_and_finds_close_rows() -> None:
+    frame = pd.DataFrame({"x": [0.0, 0.1, 0.2, 10.0, 10.1, 10.2]})
+
+    graph = build_neighbour_graph(frame, "euclidean", n_neighbors=2)
+
+    assert graph.shape == (6, 2)
+    assert all(row not in graph[row] for row in range(6))
+    assert set(graph[0]) == {1, 2}
+    assert set(graph[4]) == {3, 5}
+
+
+def test_neighbour_graph_caps_neighbours_at_rows_minus_one() -> None:
+    frame = pd.DataFrame({"x": [0.0, 1.0, 2.0]})
+
+    assert build_neighbour_graph(frame, "euclidean", n_neighbors=10).shape == (3, 2)
+
+
+def test_cosine_neighbour_graph_ignores_row_scale_and_reduces_wide_data() -> None:
+    rng = np.random.default_rng(0)
+    base = rng.random((30, 150))
+    scaled = base * rng.uniform(1, 50, size=(30, 1))
+
+    first = build_neighbour_graph(pd.DataFrame(base), "cosine", n_neighbors=5)
+    second = build_neighbour_graph(pd.DataFrame(scaled), "cosine", n_neighbors=5)
+
+    assert np.array_equal(np.sort(first, axis=1), np.sort(second, axis=1))
+
+
+def test_gower_neighbour_graph_handles_mixed_columns() -> None:
+    frame = pd.DataFrame({"x": [0.0, 0.1, 5.0, 5.1], "c": ["a", "a", "b", "b"]})
+
+    graph = build_neighbour_graph(frame, "gower", n_neighbors=1)
+
+    assert graph[:, 0].tolist() == [1, 0, 3, 2]
+
+
+def test_neighbour_graph_rejects_unknown_metric() -> None:
+    with pytest.raises(ValueError, match="metric"):
+        build_neighbour_graph(pd.DataFrame({"x": [0.0, 1.0]}), "manhattan")
+
+
+def test_balanced_purity_weights_clusters_equally() -> None:
+    # rows 0-3 cluster 0 (all neighbours inside); rows 4-5 cluster 1 (half inside)
+    neighbours = np.array([[1, 2], [0, 2], [0, 1], [0, 1], [5, 0], [4, 0]])
+    labels = np.array([0, 0, 0, 0, 1, 1])
+
+    # cluster 0: rows 0-2 score 1, row 3 scores 1 -> 1.0; cluster 1: 0.5 each
+    assert balanced_neighbour_purity(neighbours, labels) == pytest.approx(0.75)
+
+
+def test_balanced_purity_prefers_the_partition_matching_the_graph() -> None:
+    frame = pd.DataFrame({"x": np.r_[np.zeros(10), np.full(10, 5.0)]})
+    graph = build_neighbour_graph(frame, "euclidean", n_neighbors=3)
+    good = np.repeat([0, 1], 10)
+    bad = np.tile([0, 1], 10)
+
+    assert balanced_neighbour_purity(graph, good) == pytest.approx(1.0)
+    assert balanced_neighbour_purity(graph, good) > balanced_neighbour_purity(
+        graph, bad
+    )
+
+
+def test_balanced_purity_checks_label_length() -> None:
+    with pytest.raises(ValueError, match="labels"):
+        balanced_neighbour_purity(np.zeros((3, 1), dtype=int), np.array([0, 1]))
+
+
+def test_purity_score_is_nan_for_an_invalid_partition() -> None:
+    graph = np.array([[1], [0], [3], [2]])
+
+    assert neighbour_purity_score(graph, np.array([0, 0, 1, 1]), 2) == 1.0
+    # One cluster would score a perfect 1.0; it is not a 2-cluster partition.
+    assert np.isnan(neighbour_purity_score(graph, np.zeros(4, dtype=int), 2))
+    assert np.isnan(neighbour_purity_score(graph, np.array([0, 0, 0, 1]), 2))

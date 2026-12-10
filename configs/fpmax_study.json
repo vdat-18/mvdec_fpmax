@@ -10,8 +10,8 @@
     "max_itemsets": null
   },
   "ffs": {
-    "min_improvement": 0.005,
-    "max_rows": null,
+    "min_improvement": 0.0,
+    "null_shuffles": 20,
     "max_candidates": null,
     "max_steps": null,
     "restarts": 1

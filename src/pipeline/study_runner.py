@@ -5,6 +5,7 @@ from the grid, so the whole distribution of outcomes is reported.
 """
 
 import hashlib
+import shutil
 from datetime import datetime
 from pathlib import Path
 from time import perf_counter
@@ -16,13 +17,16 @@ from pipeline.clustering import labels_hash
 from pipeline.external_metrics import compute_external_metrics
 from pipeline.reference_evaluation import (
     ReferenceSpace,
+    build_neighbour_graph,
     build_reference_distance,
+    neighbour_purity_score,
     score_internal,
 )
 from pipeline.study_arms import ALGORITHMS, STATUS_OK, ArmFit, fit_arm
 from pipeline.study_config import StudyConfig
 from pipeline.study_data import StudyData
-from pipeline.study_ffs import forward_select_itemsets
+from pipeline.study_ffs import FitCache, forward_select_itemsets
+from pipeline.study_fit_cache import PersistentFitCache
 from pipeline.study_itemsets import (
     STATUS_TOO_MANY,
     FpmaxSetting,
@@ -48,6 +52,7 @@ STUDY_COLUMNS = (
     "nmi",
     "ari",
     "ref_silhouette",
+    "ref_purity",
     "ref_davies_bouldin",
     "ref_calinski_harabasz",
     "ffs_candidates",
@@ -112,15 +117,21 @@ def itemset_signature(block: ItemsetBlock) -> str:
 def _evaluate(
     data: StudyData,
     reference: ReferenceSpace,
+    neighbours: np.ndarray,
     labels: np.ndarray | None,
 ) -> dict:
-    """External metrics (only when true labels exist) and reference-space scores."""
+    """External metrics (only when true labels exist) and reference-space scores.
+
+    ``ref_purity`` is the label-free criterion FFS optimises and the summary uses to
+    pick a grid setting; ``neighbours`` is its fixed reference-space neighbour graph.
+    """
 
     if labels is None:
         return {}
     scores = score_internal(reference, labels)
     values = {
         "ref_silhouette": scores.silhouette,
+        "ref_purity": neighbour_purity_score(neighbours, labels, data.n_clusters),
         "ref_davies_bouldin": scores.davies_bouldin,
         "ref_calinski_harabasz": scores.calinski_harabasz,
         "labels_hash": labels_hash(labels),
@@ -169,6 +180,7 @@ def _row(
 def _fit_row(
     data: StudyData,
     reference: ReferenceSpace,
+    neighbours: np.ndarray,
     algorithm: str,
     arm: str,
     seed: int,
@@ -186,7 +198,7 @@ def _fit_row(
         setting=setting,
         error=fit.error or "",
         fit_seconds=fit.fit_seconds,
-        **_evaluate(data, reference, fit.labels),
+        **_evaluate(data, reference, neighbours, fit.labels),
         **values,
     )
 
@@ -219,7 +231,9 @@ def _write_outputs(
     return csv_path
 
 
-def _row_setting(row: dict) -> FpmaxSetting | None:
+def row_setting(row: dict) -> FpmaxSetting | None:
+    """The FP-Max setting a result row was fitted with (``None`` for the baseline)."""
+
     if pd.isna(row["strategy"]):
         return None
     return FpmaxSetting(
@@ -227,8 +241,10 @@ def _row_setting(row: dict) -> FpmaxSetting | None:
     )
 
 
-def _label_key(row: dict) -> str:
-    setting = _row_setting(row)
+def label_key(row: dict) -> str:
+    """Name under which a result row's labels are stored in the ``.labels.npz``."""
+
+    setting = row_setting(row)
     if setting is None:
         return f"{row['arm']}__{int(row['seed'])}"
     return f"{row['arm']}__{_setting_key(setting)}__{int(row['seed'])}"
@@ -276,25 +292,25 @@ def _load_partial(
     if (
         {int(row["seed"]) for row in none_rows} != set(seeds)
         or all(row["status"] == "error" for row in none_rows)
-        or any(_has_labels(row) and _label_key(row) not in labels for row in none_rows)
+        or any(_has_labels(row) and label_key(row) not in labels for row in none_rows)
     ):
         return [], {}
     incomplete = {
-        _row_setting(row)
+        row_setting(row)
         for row in rows
-        if row["arm"] != "none" and _has_labels(row) and _label_key(row) not in labels
+        if row["arm"] != "none" and _has_labels(row) and label_key(row) not in labels
     }
     if ffs:
-        with_ffs = {_row_setting(row) for row in rows if row["arm"] == "fpmax_ffs"}
+        with_ffs = {row_setting(row) for row in rows if row["arm"] == "fpmax_ffs"}
         incomplete |= {
-            _row_setting(row)
+            row_setting(row)
             for row in rows
             if row["arm"] == "fpmax"
             and not pd.isna(row["seed"])
-            and _row_setting(row) not in with_ffs
+            and row_setting(row) not in with_ffs
         }
-    kept = [row for row in rows if _row_setting(row) not in incomplete]
-    keys = {_label_key(row) for row in kept if _has_labels(row)}
+    kept = [row for row in rows if row_setting(row) not in incomplete]
+    keys = {label_key(row) for row in kept if _has_labels(row)}
     return kept, {key: value for key, value in labels.items() if key in keys}
 
 
@@ -314,6 +330,25 @@ def _setting_key(setting: FpmaxSetting) -> str:
     return f"{setting.strategy}-{setting.n_bins}-{setting.min_support}"
 
 
+def _fit_fingerprint(data: StudyData, study: StudyConfig) -> str:
+    """What the saved selection fits depend on besides their key.
+
+    The data and every option that changes a fit; not the grid, so a shard restricted
+    to some bins or supports can resume the fits of the run it continues.
+    """
+
+    return repr(
+        (
+            data.name,
+            data.n_rows,
+            study.ffs_restarts,
+            study.ffs_null_shuffles,
+            study.kprototypes_init_methods,
+            study.intuitive,
+        )
+    )
+
+
 def _log(message: str) -> None:
     """One timestamped progress line, flushed so a log file shows it at once."""
 
@@ -331,8 +366,14 @@ def _run_setting(
     rows: list[dict],
     saved_labels: dict[str, np.ndarray],
     ffs: bool,
+    neighbours: np.ndarray,
+    fit_cache: FitCache,
 ) -> None:
-    """Add the fpmax (and, with ``ffs``, fpmax_ffs) rows of one grid setting."""
+    """Add the fpmax (and, with ``ffs``, fpmax_ffs) rows of one grid setting.
+
+    ``neighbours`` is the fixed neighbour graph of the label-free criterion;
+    ``fit_cache`` holds the selection fits shared by settings.
+    """
 
     key = _setting_key(setting)
     shared = {
@@ -342,7 +383,11 @@ def _run_setting(
     }
     for seed in study.report_seeds:
         fit = fit_arm(data, algorithm, block.columns, seed, study)
-        rows.append(_fit_row(data, reference, algorithm, "fpmax", seed, fit, **shared))
+        rows.append(
+            _fit_row(
+                data, reference, neighbours, algorithm, "fpmax", seed, fit, **shared
+            )
+        )
         if fit.labels is not None:
             saved_labels[f"fpmax__{key}__{seed}"] = fit.labels
         if not ffs:
@@ -361,12 +406,21 @@ def _run_setting(
                 )
             )
             continue
-        ffs = forward_select_itemsets(
-            data, algorithm, block.columns, seed, study, baseline.labels
+        selection = forward_select_itemsets(
+            data,
+            algorithm,
+            block.columns,
+            seed,
+            study,
+            baseline.labels,
+            neighbours=neighbours,
+            cache=fit_cache,
         )
         ffs_fit = ArmFit(
-            labels=ffs.labels,
-            status=STATUS_OK if ffs.baseline_valid else STATUS_FFS_BASELINE_INVALID,
+            labels=selection.labels,
+            status=(
+                STATUS_OK if selection.baseline_valid else STATUS_FFS_BASELINE_INVALID
+            ),
             cost=float("nan"),
             error=None,
             fit_seconds=float("nan"),
@@ -376,16 +430,17 @@ def _run_setting(
             _fit_row(
                 data,
                 reference,
+                neighbours,
                 algorithm,
                 "fpmax_ffs",
                 seed,
                 ffs_fit,
-                n_selected=len(ffs.selected),
-                ffs_candidates=ffs.n_candidates_evaluated,
+                n_selected=len(selection.selected),
+                ffs_candidates=selection.n_candidates_evaluated,
                 **shared,
             )
         )
-        saved_labels[f"fpmax_ffs__{key}__{seed}"] = ffs.labels
+        saved_labels[f"fpmax_ffs__{key}__{seed}"] = selection.labels
 
 
 def _reuse_identical_setting(
@@ -405,18 +460,18 @@ def _reuse_identical_setting(
 
     source = next(
         (
-            _row_setting(row)
+            row_setting(row)
             for row in rows
             if row["arm"] == "fpmax"
             and row.get("itemset_signature") == signature
-            and _row_setting(row) not in (None, setting)
+            and row_setting(row) not in (None, setting)
         ),
         None,
     )
     if source is None:
         return False
     source_rows = [
-        row for row in rows if row["arm"] != "none" and _row_setting(row) == source
+        row for row in rows if row["arm"] != "none" and row_setting(row) == source
     ]
     if any(row["status"] == "error" for row in source_rows):
         return False
@@ -429,8 +484,30 @@ def _reuse_identical_setting(
         }
         rows.append(copy)
         if _has_labels(row):
-            saved_labels[_label_key(copy)] = saved_labels[_label_key(row)]
+            saved_labels[label_key(copy)] = saved_labels[label_key(row)]
     return True
+
+
+def _setting_summary(rows: list[dict], setting: FpmaxSetting) -> str:
+    """Progress-log scores of one setting's rows: one bracket per arm and seed."""
+
+    parts = []
+    for row in rows:
+        if row_setting(row) != setting or pd.isna(row["seed"]):
+            continue
+        label = f"{row['arm']} s{int(row['seed'])}"
+        if row["status"] != STATUS_OK:
+            parts.append(f"[{label}: {row['status']}]")
+            continue
+        scores = [
+            f"{name}={row[key]:.4f}"
+            for name, key in (("ACC", "acc"), ("NMI", "nmi"), ("Pur", "ref_purity"))
+            if not pd.isna(row[key])
+        ]
+        if row["arm"] == "fpmax_ffs":
+            scores.append(f"kept {int(row['n_selected'])}")
+        parts.append(f"[{label}: {', '.join(scores)}]")
+    return "".join(f" {part}" for part in parts)
 
 
 def run_group(
@@ -467,12 +544,13 @@ def run_group(
         data.reference_df,
         metric=data.reference_metric,
     )
+    neighbours = build_neighbour_graph(data.reference_df, data.reference_metric)
     out_dir = Path(out_dir)
     stem = f"{data.name}__{algorithm}{stem_suffix}"
     rows, saved_labels = _load_partial(
         out_dir, stem, data, algorithm, study.report_seeds, ffs
     )
-    done_settings = {_row_setting(row) for row in rows} - {None}
+    done_settings = {row_setting(row) for row in rows} - {None}
     _log(f"Start {stem}: {data.n_rows} rows, seeds {list(study.report_seeds)}")
     if rows:
         _log(f"Resuming {stem}: {len(done_settings)} grid settings already done.")
@@ -494,13 +572,18 @@ def run_group(
         for seed in study.report_seeds:
             fit = fit_arm(data, algorithm, None, seed, study)
             none_fits[seed] = fit
-            rows.append(_fit_row(data, reference, algorithm, "none", seed, fit))
+            rows.append(
+                _fit_row(data, reference, neighbours, algorithm, "none", seed, fit)
+            )
             if fit.labels is not None:
                 saved_labels[f"none__{seed}"] = fit.labels
         _write_outputs(rows, saved_labels, out_dir, stem)
         _log(f"Baseline (no itemsets) done: {[r['status'] for r in rows]}")
 
     if algorithm != "kmeans" and not none_only:
+        fit_cache = PersistentFitCache(
+            out_dir / f"{stem}.fitcache", _fit_fingerprint(data, study)
+        )
         started = perf_counter()
         blocks = build_grid_blocks(data, study)
         n_ok = sum(block.status == "ok" for block in blocks.values())
@@ -531,7 +614,10 @@ def run_group(
                 setting, itemset_signature(block), rows, saved_labels
             ):
                 _write_outputs(rows, saved_labels, out_dir, stem)
-                _log(f"{progress}: same itemsets as an earlier setting, reused")
+                _log(
+                    f"{progress}: same itemsets as an earlier setting, reused"
+                    f"{_setting_summary(rows, setting)}"
+                )
                 continue
             _run_setting(
                 data,
@@ -544,33 +630,17 @@ def run_group(
                 rows,
                 saved_labels,
                 ffs,
+                neighbours,
+                fit_cache,
             )
             _write_outputs(rows, saved_labels, out_dir, stem)
-            last_fpmax = next(
-                (
-                    r
-                    for r in reversed(rows)
-                    if r.get("arm") == "fpmax" and r.get("status") == "ok"
-                ),
-                None,
-            )
-            metric_parts = []
-            if last_fpmax is not None:
-                acc = last_fpmax.get("acc")
-                nmi = last_fpmax.get("nmi")
-                sil = last_fpmax.get("ref_silhouette")
-                if acc is not None and not np.isnan(acc):
-                    metric_parts.append(f"ACC={acc:.4f}")
-                if nmi is not None and not np.isnan(nmi):
-                    metric_parts.append(f"NMI={nmi:.4f}")
-                if sil is not None and not np.isnan(sil):
-                    metric_parts.append(f"Sil={sil:.4f}")
-            metric_str = f" [{', '.join(metric_parts)}]" if metric_parts else ""
+            fit_cache.discard_saved()  # the setting is saved; its fits are redundant
             _log(
-                f"{progress}: ok, {block.n_itemsets} itemsets{metric_str}, "
-                f"{perf_counter() - started:.0f}s"
+                f"{progress}: ok, {block.n_itemsets} itemsets, "
+                f"{perf_counter() - started:.0f}s{_setting_summary(rows, setting)}"
             )
 
+    shutil.rmtree(out_dir / f"{stem}.fitcache", ignore_errors=True)
     csv_path = _write_outputs(rows, saved_labels, out_dir, stem)
     none_rows = [r for r in rows if r["arm"] == "none"]
     if none_rows and all(r["status"] == "error" for r in none_rows):

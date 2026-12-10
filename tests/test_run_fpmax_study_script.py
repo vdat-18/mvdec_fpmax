@@ -130,3 +130,53 @@ def test_tfidf_flag_is_kmeans_only(monkeypatch, tmp_path):
 
     with pytest.raises(SystemExit):
         run_fpmax_study.main()
+
+
+def test_restrict_strategies_keeps_only_the_shard_in_grid_order():
+    study = load_study_config(DEFAULT_STUDY_CONFIG_PATH)
+
+    shard = run_fpmax_study.restrict_strategies(study, ["kmeans", "uniform"])
+
+    assert shard.fpmax_strategies == ("uniform", "kmeans")
+    assert shard.fpmax_n_bins == study.fpmax_n_bins
+
+
+@pytest.mark.parametrize("strategies", [["equal_width"], ["uniform", "uniform"]])
+def test_restrict_strategies_rejects_unknown_or_repeated(strategies):
+    study = load_study_config(DEFAULT_STUDY_CONFIG_PATH)
+
+    with pytest.raises(ValueError, match="strategies"):
+        run_fpmax_study.restrict_strategies(study, strategies)
+
+
+def test_restrict_n_bins_keeps_only_the_shard_in_grid_order():
+    study = load_study_config(DEFAULT_STUDY_CONFIG_PATH)
+
+    shard = run_fpmax_study.restrict_n_bins(study, [7, 3])
+
+    assert shard.fpmax_n_bins == (3, 7)
+    assert shard.fpmax_strategies == study.fpmax_strategies
+
+
+@pytest.mark.parametrize("n_bins", [[4], [5, 5]])
+def test_restrict_n_bins_rejects_unknown_or_repeated(n_bins):
+    study = load_study_config(DEFAULT_STUDY_CONFIG_PATH)
+
+    with pytest.raises(ValueError, match="n-bins"):
+        run_fpmax_study.restrict_n_bins(study, n_bins)
+
+
+def test_restrict_min_supports_keeps_only_the_shard_in_grid_order():
+    study = load_study_config(DEFAULT_STUDY_CONFIG_PATH)
+
+    shard = run_fpmax_study.restrict_min_supports(study, [0.5, 0.9])
+
+    assert shard.fpmax_min_supports == (0.9, 0.5)
+
+
+@pytest.mark.parametrize("supports", [[0.33], [0.5, 0.5]])
+def test_restrict_min_supports_rejects_unknown_or_repeated(supports):
+    study = load_study_config(DEFAULT_STUDY_CONFIG_PATH)
+
+    with pytest.raises(ValueError, match="min-supports"):
+        run_fpmax_study.restrict_min_supports(study, supports)

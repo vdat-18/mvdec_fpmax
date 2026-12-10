@@ -132,7 +132,7 @@ class StudyConfig:
     fpmax_min_supports: tuple[float, ...]
     max_itemsets: int | None
     ffs_min_improvement: float
-    ffs_max_rows: int | None
+    ffs_null_shuffles: int
     ffs_max_candidates: int | None
     ffs_max_steps: int | None
     ffs_restarts: int
@@ -313,16 +313,20 @@ def load_study_config(path: Path = DEFAULT_STUDY_CONFIG_PATH) -> StudyConfig:
 
     ffs = _exact_keys(
         raw["ffs"],
-        {"min_improvement", "max_rows", "max_candidates", "max_steps", "restarts"},
+        {"min_improvement", "null_shuffles", "max_candidates", "max_steps", "restarts"},
         "ffs",
     )
     min_improvement = _finite_number(ffs["min_improvement"], "ffs.min_improvement")
     if min_improvement < 0:
         msg = "Study config ffs.min_improvement must be non-negative."
         raise ValueError(msg)
-    ffs_max_rows = _optional_positive_int(ffs["max_rows"], "ffs.max_rows")
-    if ffs_max_rows is not None and ffs_max_rows < MIN_FFS_ROWS:
-        msg = f"Study config ffs.max_rows must be at least {MIN_FFS_ROWS}."
+    null_shuffles = ffs["null_shuffles"]
+    if (
+        isinstance(null_shuffles, bool)
+        or not isinstance(null_shuffles, int)
+        or null_shuffles < 0
+    ):
+        msg = "Study config ffs.null_shuffles must be a non-negative integer."
         raise ValueError(msg)
 
     kproto = _exact_keys(raw["kprototypes"], {"init_methods"}, "kprototypes")
@@ -422,7 +426,7 @@ def load_study_config(path: Path = DEFAULT_STUDY_CONFIG_PATH) -> StudyConfig:
             else _positive_int(fpmax["max_itemsets"], "fpmax.max_itemsets")
         ),
         ffs_min_improvement=min_improvement,
-        ffs_max_rows=ffs_max_rows,
+        ffs_null_shuffles=null_shuffles,
         ffs_max_candidates=_optional_positive_int(
             ffs["max_candidates"], "ffs.max_candidates"
         ),

@@ -20,7 +20,7 @@ from pipeline.study_stats import (
     status_table,
 )
 
-REFERENCE_METRICS = ("ref_silhouette",)
+REFERENCE_METRICS = ("ref_silhouette", "ref_purity")
 LABELLED_METRICS = ("acc", "nmi", "ari")
 
 

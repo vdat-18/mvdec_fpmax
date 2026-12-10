@@ -122,3 +122,68 @@ def test_missing_dekm_bundles_are_reported_once_per_file(tmp_path, monkeypatch):
         "dekm_reuters__seed-43.npz",
         "dekm_reuters__seed-44.npz",
     ]
+
+
+def test_job_command_passes_the_strategy_shard(tmp_path):
+    job = Job("iris", "kprototypes", 4)
+
+    command = job_command(
+        DEFAULT_STUDY_CONFIG_PATH, tmp_path, job, strategies=["quantile", "kmeans"]
+    )
+    plain = job_command(DEFAULT_STUDY_CONFIG_PATH, tmp_path, job)
+
+    assert command[command.index("--strategies") + 1 :] == ["quantile", "kmeans"]
+    assert "--strategies" not in plain
+
+
+def test_job_command_passes_the_bin_count_shard(tmp_path):
+    job = Job("iris", "kprototypes", 4)
+
+    command = job_command(
+        DEFAULT_STUDY_CONFIG_PATH, tmp_path, job, strategies=["uniform"], n_bins=[5]
+    )
+
+    assert command[command.index("--n-bins") + 1 :] == ["5"]
+    assert "--n-bins" not in job_command(DEFAULT_STUDY_CONFIG_PATH, tmp_path, job)
+
+
+def test_job_command_passes_the_support_shard(tmp_path):
+    job = Job("iris", "kprototypes", 4)
+
+    command = job_command(
+        DEFAULT_STUDY_CONFIG_PATH, tmp_path, job, min_supports=[0.9, 0.5]
+    )
+
+    assert command[command.index("--min-supports") + 1 :] == ["0.9", "0.5"]
+    assert "--min-supports" not in job_command(DEFAULT_STUDY_CONFIG_PATH, tmp_path, job)
+
+
+def test_seed_and_strategy_shards_select_jobs(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "launch",
+            "--datasets",
+            "iris",
+            "--algorithms",
+            "kprototypes",
+            "--out-dir",
+            str(tmp_path),
+            "--seeds",
+            "2",
+            "0",
+            "--strategies",
+            "quantile",
+            "--dry-run",
+        ],
+    )
+
+    assert launcher.main() == 0
+
+    lines = capsys.readouterr().out.splitlines()
+    assert lines == [
+        "iris__kprototypes__seeds-0.csv",
+        "iris__kprototypes__seeds-2.csv",
+        "2 jobs",
+    ]

@@ -74,6 +74,41 @@ def parse_seed_subset(text: str, allowed: tuple[int, ...]) -> tuple[int, ...]:
     return seeds
 
 
+def _grid_subset(chosen: list, configured: tuple, flag: str) -> tuple:
+    """``chosen`` in grid order; it must be unique configured values."""
+
+    unknown = sorted(set(chosen) - set(configured))
+    if unknown or len(set(chosen)) != len(chosen):
+        msg = f"{flag} must be unique configured values {configured}; got {chosen}."
+        raise ValueError(msg)
+    return tuple(value for value in configured if value in chosen)
+
+
+def restrict_strategies(study: StudyConfig, strategies: list[str]) -> StudyConfig:
+    """The study with only ``strategies`` of its FP-Max binning grid (one grid shard).
+
+    Lets machines split one run by binning strategy; the shards' results are merged
+    with ``merge_fpmax_study.py``.
+    """
+
+    kept = _grid_subset(strategies, study.fpmax_strategies, "--strategies")
+    return dataclasses.replace(study, fpmax_strategies=kept)
+
+
+def restrict_n_bins(study: StudyConfig, n_bins: list[int]) -> StudyConfig:
+    """The study with only ``n_bins`` of its FP-Max bin counts (one grid shard)."""
+
+    kept = _grid_subset(n_bins, study.fpmax_n_bins, "--n-bins")
+    return dataclasses.replace(study, fpmax_n_bins=kept)
+
+
+def restrict_min_supports(study: StudyConfig, min_supports: list[float]) -> StudyConfig:
+    """The study with only ``min_supports`` of its FP-Max supports (one grid shard)."""
+
+    kept = _grid_subset(min_supports, study.fpmax_min_supports, "--min-supports")
+    return dataclasses.replace(study, fpmax_min_supports=kept)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=DEFAULT_STUDY_CONFIG_PATH)
@@ -90,6 +125,26 @@ def main() -> None:
         "--seeds",
         default=None,
         help="Comma-separated subset of the report seeds (one shard of the group).",
+    )
+    parser.add_argument(
+        "--strategies",
+        nargs="+",
+        default=None,
+        help="Run only these FP-Max binning strategies (one shard of the grid).",
+    )
+    parser.add_argument(
+        "--n-bins",
+        nargs="+",
+        type=int,
+        default=None,
+        help="Run only these FP-Max bin counts (one shard of the grid).",
+    )
+    parser.add_argument(
+        "--min-supports",
+        nargs="+",
+        type=float,
+        default=None,
+        help="Run only these FP-Max minimum supports (one shard of the grid).",
     )
     parser.add_argument(
         "--tfidf",
@@ -112,6 +167,15 @@ def main() -> None:
         parser.error("--tfidf is the K-Means baseline; use --algorithm kmeans.")
 
     study = load_study_config(args.config)
+    try:
+        if args.strategies is not None:
+            study = restrict_strategies(study, args.strategies)
+        if args.n_bins is not None:
+            study = restrict_n_bins(study, args.n_bins)
+        if args.min_supports is not None:
+            study = restrict_min_supports(study, args.min_supports)
+    except ValueError as error:
+        parser.error(str(error))
     suffix = ""
     if args.seeds is not None:
         seeds = parse_seed_subset(args.seeds, study.report_seeds)

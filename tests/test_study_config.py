@@ -22,8 +22,8 @@ def test_default_config_loads_and_matches_constraints():
 
     assert study.report_seeds == (0, 1, 2)
     assert study.max_itemsets is None
-    assert study.ffs_min_improvement == 0.005
-    assert study.ffs_max_rows is None
+    assert study.ffs_min_improvement == 0.0
+    assert study.ffs_null_shuffles == 20
     assert study.intuitive.mu_convention == "swapped"
     assert study.intuitive.restarts == 3
     assert study.intuitive.for_dataset("heart_cleveland_5").mu == 0.44
@@ -84,7 +84,7 @@ def test_min_supports_must_be_strictly_descending(tmp_path):
         (("intuitive", "restarts"), 1001, "restarts"),
         (("ffs", "max_candidates"), 0, "max_candidates"),
         (("ffs", "max_steps"), 0, "max_steps"),
-        (("ffs", "max_rows"), 1, "max_rows"),
+        (("ffs", "null_shuffles"), -1, "null_shuffles"),
         (("data", "uci_datasets"), ["iris", "iris"], "unique"),
         (("data", "dekm", "datasets"), ["MNIST"], "dekm.datasets"),
         (("data", "dekm", "embedding_seed_offset"), -1, "embedding_seed_offset"),
@@ -142,6 +142,22 @@ def test_ffs_caps_can_be_set_to_numbers(tmp_path):
     study = load_study_config(_write(tmp_path, payload))
 
     assert (study.ffs_max_candidates, study.ffs_max_steps) == (15, 5)
+
+
+@pytest.mark.parametrize("value", [-1, 1.5, True, None])
+def test_ffs_null_shuffles_must_be_a_non_negative_integer(tmp_path, value):
+    payload = _payload()
+    payload["ffs"]["null_shuffles"] = value
+
+    with pytest.raises(ValueError, match="null_shuffles"):
+        load_study_config(_write(tmp_path, payload))
+
+
+def test_ffs_null_shuffles_zero_turns_the_test_off(tmp_path):
+    payload = _payload()
+    payload["ffs"]["null_shuffles"] = 0
+
+    assert load_study_config(_write(tmp_path, payload)).ffs_null_shuffles == 0
 
 
 def test_ffs_restarts_cannot_exceed_intuitive_restarts(tmp_path):

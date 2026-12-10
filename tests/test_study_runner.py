@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from pipeline import study_runner
+from pipeline import study_ffs, study_runner
 from pipeline.study_arms import ArmFit
 from pipeline.study_config import DEFAULT_STUDY_CONFIG_PATH, load_study_config
 from pipeline.study_data import StudyData
@@ -113,6 +113,7 @@ def test_unlabeled_data_has_nan_external_metrics_but_reference_scores(tmp_path):
     assert ok["acc"].isna().all()
     assert ok["ari"].isna().all()
     assert ok["ref_silhouette"].notna().all()
+    assert ok["ref_purity"].between(0, 1).all()
 
 
 def test_labelled_data_reports_external_metrics(tmp_path):
@@ -475,3 +476,55 @@ def test_a_failed_fit_is_not_reused_for_the_same_itemsets(tmp_path, monkeypatch)
 
     assert calls["fpmax"] > len(STUDY.report_seeds)
     assert (frame[frame["arm"] == "fpmax"]["status"] == "ok").sum() >= 2
+
+
+def test_progress_log_reports_fpmax_and_ffs_scores(tmp_path, capsys):
+    run_group(_data(), "kprototypes", STUDY, tmp_path)
+
+    lines = [line for line in capsys.readouterr().out.splitlines() if ": ok, " in line]
+    assert lines
+    assert all("[fpmax s0: ACC=" in line for line in lines)
+    assert all("[fpmax_ffs s0: ACC=" in line and ", kept " in line for line in lines)
+
+
+def test_selection_resumes_inside_an_interrupted_setting(tmp_path, monkeypatch):
+    data = _data()
+    study = dataclasses.replace(
+        STUDY,
+        report_seeds=(0,),
+        fpmax_strategies=("quantile",),
+        fpmax_n_bins=(5,),
+        fpmax_min_supports=(0.2,),
+    )  # 10 itemsets: selection fits many column sets
+    calls: list[None] = []
+    real_fit = study_ffs.fit_arm
+
+    def counting(*args, **kwargs):
+        calls.append(None)
+        return real_fit(*args, **kwargs)
+
+    monkeypatch.setattr(study_ffs, "fit_arm", counting)
+    clean = _read(run_group(data, "kprototypes", study, tmp_path / "clean"))
+    n_total = len(calls)
+    assert n_total >= 4
+    stop_after = n_total // 2
+
+    calls.clear()
+
+    def interrupting(*args, **kwargs):
+        if len(calls) >= stop_after:
+            raise KeyboardInterrupt
+        return counting(*args, **kwargs)
+
+    monkeypatch.setattr(study_ffs, "fit_arm", interrupting)
+    with pytest.raises(KeyboardInterrupt):
+        run_group(data, "kprototypes", study, tmp_path / "resumed")
+    assert list((tmp_path / "resumed").glob("*.fitcache/*.npz"))
+
+    calls.clear()
+    monkeypatch.setattr(study_ffs, "fit_arm", counting)
+    path = run_group(data, "kprototypes", study, tmp_path / "resumed")
+
+    assert len(calls) <= n_total - stop_after  # the saved fits were not repeated
+    pd.testing.assert_frame_equal(_comparable(_read(path)), _comparable(clean))
+    assert not list((tmp_path / "resumed").glob("*.fitcache"))

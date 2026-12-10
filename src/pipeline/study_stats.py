@@ -4,7 +4,7 @@ Comparisons are always arm versus ``none`` of the same dataset, algorithm and se
 The over-datasets table never picks a grid setting: every distinct set of mined
 itemsets (``itemset_signature``) counts once and the outcome per dataset is the median
 over those settings. The per-seed tables add the setting a user without labels would
-pick (highest reference silhouette, ``*_auto``) and, as an upper bound only, the
+pick (highest balanced neighbour purity, ``*_auto``) and, as an upper bound only, the
 setting with the best labelled score (``*_oracle``), which is never tested.
 """
 
@@ -20,7 +20,7 @@ from pipeline.reference_evaluation import pairwise_ari_stability
 KEY = ["dataset", "algorithm"]
 ARMS = ("fpmax", "fpmax_ffs")
 EXTERNAL_METRICS = ("ari", "nmi")
-SELECTION_CRITERION = "ref_silhouette"
+SELECTION_CRITERION = "ref_purity"
 AUTO_SUFFIX = "_auto"
 ORACLE_SUFFIX = "_oracle"
 SETTING_COLUMNS = ["strategy", "n_bins", "min_support"]
@@ -280,6 +280,12 @@ def select_label_free(
     Ties go to the first setting in grid order.
     """
 
+    if criterion not in results.columns:
+        msg = (
+            f"The results have no {criterion!r} column; they were written by an "
+            "older runner. Rerun the study into a new output directory."
+        )
+        raise ValueError(msg)
     arms = _seeded_ok(results)
     arms = _grid_order(arms[arms["arm"].isin(ARMS) & np.isfinite(arms[criterion])])
     best = arms.loc[arms.groupby([*KEY, "arm", "seed"], sort=False)[criterion].idxmax()]
@@ -294,7 +300,8 @@ def select_oracle(results: pd.DataFrame, metric: str) -> pd.DataFrame:
     """
 
     arms = _seeded_ok(results)
-    arms = _grid_order(arms[arms["arm"].isin(ARMS)])
+    # Unlabelled data has no metric: no upper bound, rather than idxmax on all-nan.
+    arms = _grid_order(arms[arms["arm"].isin(ARMS) & np.isfinite(arms[metric])])
     arms = arms.drop_duplicates(subset=[*KEY, "arm", "itemset_signature", "seed"])
     means = arms.groupby([*KEY, "arm", "itemset_signature"], sort=False)[metric].mean()
     best = means.groupby(level=[0, 1, 2], sort=False).idxmax().tolist()

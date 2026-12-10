@@ -208,9 +208,9 @@ def test_status_table_keeps_failures_visible():
     assert set(table["status"]) == {"ok", "error"}
 
 
-def _scored(dataset, arm, seed, ari, silhouette, support, signature):
+def _scored(dataset, arm, seed, ari, purity, support, signature):
     row = _row(dataset, "kprototypes", arm, seed, ari, signature=signature)
-    row.update(ref_silhouette=silhouette, acc=ari)
+    row.update(ref_purity=purity, acc=ari)
     if arm != "none":
         row.update(min_support=support)
     return row
@@ -220,13 +220,13 @@ def _two_settings():
     rows = []
     for seed in range(3):
         rows.append(_scored("d", "none", seed, 0.5, 0.1, None, ""))
-        # Setting A: higher silhouette, lower ARI. Setting B: the reverse.
+        # Setting A: higher purity, lower ARI. Setting B: the reverse.
         rows.append(_scored("d", "fpmax", seed, 0.4, 0.3, 0.5, "A"))
         rows.append(_scored("d", "fpmax", seed, 0.9, 0.2, 0.2, "B"))
     return _frame(rows)
 
 
-def test_label_free_selection_picks_the_highest_silhouette_per_seed():
+def test_label_free_selection_picks_the_highest_purity_per_seed():
     chosen = select_label_free(_two_settings())
 
     assert set(chosen["arm"]) == {"fpmax_auto"}
@@ -234,11 +234,34 @@ def test_label_free_selection_picks_the_highest_silhouette_per_seed():
     assert chosen["seed"].tolist() == [0, 1, 2]
 
 
+def test_label_free_selection_ignores_silhouette():
+    results = _two_settings()
+    results["ref_silhouette"] = np.where(results["itemset_signature"] == "B", 0.9, 0.1)
+
+    chosen = select_label_free(results)
+
+    assert chosen["itemset_signature"].tolist() == ["A", "A", "A"]
+
+
+def test_label_free_selection_rejects_results_without_purity():
+    with pytest.raises(ValueError, match="ref_purity"):
+        select_label_free(_two_settings().drop(columns="ref_purity"))
+
+
 def test_oracle_picks_the_setting_with_the_best_seed_mean_metric():
     chosen = select_oracle(_two_settings(), "ari")
 
     assert set(chosen["arm"]) == {"fpmax_oracle"}
     assert chosen["itemset_signature"].tolist() == ["B", "B", "B"]
+
+
+def test_oracle_is_empty_for_unlabelled_results():
+    results = _two_settings().assign(ari=np.nan)
+
+    chosen = select_oracle(results, "ari")
+
+    assert chosen.empty
+    assert set(method_rows(results, "ari")["arm"]) == {"none", "fpmax_auto"}
 
 
 def test_method_rows_stack_none_auto_and_oracle():

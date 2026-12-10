@@ -6,6 +6,7 @@ skipped, so rerunning the same command resumes an interrupted run.
 """
 
 import argparse
+import dataclasses
 import os
 import subprocess
 import sys
@@ -85,8 +86,12 @@ def job_command(
     job: Job,
     ffs: bool = True,
     none_only: bool = False,
+    strategies: list[str] | None = None,
+    n_bins: list[int] | None = None,
+    min_supports: list[float] | None = None,
 ) -> list[str]:
-    """Command line that runs one job."""
+    """Command line that runs one job (``strategies``, ``n_bins``, ``min_supports``:
+    a grid shard)."""
 
     command = [
         sys.executable,
@@ -102,6 +107,12 @@ def job_command(
         "--seeds",
         str(job.seed),
     ]
+    if strategies:
+        command += ["--strategies", *strategies]
+    if n_bins:
+        command += ["--n-bins", *map(str, n_bins)]
+    if min_supports:
+        command += ["--min-supports", *map(str, min_supports)]
     if none_only:
         return [*command, "--none-only"]
     return command if ffs else [*command, "--no-ffs"]
@@ -120,6 +131,9 @@ def run_jobs(
     workers: int,
     ffs: bool = True,
     none_only: bool = False,
+    strategies: list[str] | None = None,
+    n_bins: list[int] | None = None,
+    min_supports: list[float] | None = None,
 ) -> list[Job]:
     """Run pending jobs with at most ``workers`` subprocesses; return failures."""
 
@@ -136,7 +150,16 @@ def run_jobs(
             log_path = log_dir / f"{job_output_path(out_dir, job).stem}.log"
             log = log_path.open("w", encoding="utf-8")
             process = subprocess.Popen(
-                job_command(config, out_dir, job, ffs, none_only),
+                job_command(
+                    config,
+                    out_dir,
+                    job,
+                    ffs,
+                    none_only,
+                    strategies,
+                    n_bins,
+                    min_supports,
+                ),
                 stdout=log,
                 stderr=subprocess.STDOUT,
                 env=_worker_environment(),
@@ -150,7 +173,9 @@ def run_jobs(
             try:
                 log.flush()
                 if log_path.exists():
-                    with log_path.open("r", encoding="utf-8", errors="replace") as reader:
+                    with log_path.open(
+                        "r", encoding="utf-8", errors="replace"
+                    ) as reader:
                         reader.seek(last_pos)
                         new_content = reader.read()
                         if new_content:
@@ -158,7 +183,10 @@ def run_jobs(
                             for line in new_content.splitlines():
                                 line = line.strip()
                                 if line:
-                                    print(f"[{job.dataset}:s{job.seed}] {line}", flush=True)
+                                    print(
+                                        f"[{job.dataset}:s{job.seed}] {line}",
+                                        flush=True,
+                                    )
             except Exception:
                 pass
 
@@ -181,6 +209,36 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=12)
     parser.add_argument("--datasets", nargs="*", default=None)
     parser.add_argument("--algorithms", nargs="*", default=list(ALGORITHM_CHOICES))
+    parser.add_argument(
+        "--seeds",
+        nargs="*",
+        type=int,
+        default=None,
+        help="Run only these report seeds (default: all configured).",
+    )
+    parser.add_argument(
+        "--strategies",
+        nargs="*",
+        default=None,
+        help="Run only these FP-Max binning strategies; merge the shards' output "
+        "directories afterwards with merge_fpmax_study.py.",
+    )
+    parser.add_argument(
+        "--n-bins",
+        nargs="*",
+        type=int,
+        default=None,
+        help="Run only these FP-Max bin counts; merge the shards' output "
+        "directories afterwards with merge_fpmax_study.py.",
+    )
+    parser.add_argument(
+        "--min-supports",
+        nargs="*",
+        type=float,
+        default=None,
+        help="Run only these FP-Max minimum supports; write each shard to its own "
+        "--out-dir, because a finished shard marks the whole job done.",
+    )
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument(
         "--no-ffs",
@@ -206,6 +264,23 @@ def main() -> int:
         parser.error(f"Unknown algorithms: {bad}")
     if args.workers < 1:
         parser.error("--workers must be at least 1.")
+    if args.seeds is not None:
+        bad_seeds = sorted(set(args.seeds) - set(study.report_seeds))
+        if bad_seeds or not args.seeds:
+            parser.error(f"--seeds must be report seeds {study.report_seeds}.")
+        study = dataclasses.replace(study, report_seeds=tuple(sorted(set(args.seeds))))
+    if args.strategies is not None:
+        bad_strategies = sorted(set(args.strategies) - set(study.fpmax_strategies))
+        if bad_strategies or not args.strategies:
+            parser.error(f"--strategies must be among {study.fpmax_strategies}.")
+    if args.n_bins is not None:
+        bad_bins = sorted(set(args.n_bins) - set(study.fpmax_n_bins))
+        if bad_bins or not args.n_bins:
+            parser.error(f"--n-bins must be among {study.fpmax_n_bins}.")
+    if args.min_supports is not None:
+        bad_supports = sorted(set(args.min_supports) - set(study.fpmax_min_supports))
+        if bad_supports or not args.min_supports:
+            parser.error(f"--min-supports must be among {study.fpmax_min_supports}.")
 
     jobs = build_jobs(study, datasets, args.algorithms)
     if args.dry_run:
@@ -228,6 +303,9 @@ def main() -> int:
         args.workers,
         ffs=not args.no_ffs,
         none_only=args.none_only,
+        strategies=args.strategies,
+        n_bins=args.n_bins,
+        min_supports=args.min_supports,
     )
     print(f"done: {len(jobs)} jobs, {len(failed)} failed")
     for job in failed:
