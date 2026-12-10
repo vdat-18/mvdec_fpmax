@@ -25,7 +25,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import modal
 
@@ -35,7 +35,7 @@ BACKBONE_CONFIGS = {
     "dekm": "configs/fpmax_study.json",
     "mvdec": "configs/fpmax_study_mvdec.json",
 }
-REMOTE_BUNDLES = Path("/bundles")
+REMOTE_BUNDLES = PurePosixPath("/bundles")
 VOLUME_NAME = "fpmax-runs"
 VOLUME_MOUNT = Path("/vol")
 THREAD_VARIABLES = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS")
