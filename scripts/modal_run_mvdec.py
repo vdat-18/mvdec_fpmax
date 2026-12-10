@@ -1,12 +1,17 @@
-"""Run MVDEC_dense.py seeds on a Modal GPU, one container per seed, and download the outputs.
+"""Run MvDEC seeds on a Modal GPU, one container per seed, and download the outputs.
 
-The remote side mirrors the Kaggle notebooks: clone the repository at a pinned commit, install
-it, fetch the DEKM release data, fill the scikit-learn cache, then train one seed.
+Text datasets run ``MVDEC_dense.py`` under a protocol; image datasets run
+``MVDEC.py`` (the image extension, no protocol) on the h5 files under
+``output/dekm_image_runs/datasets``. The remote side mirrors the Kaggle
+notebooks: clone the repository at a pinned commit, install it, fetch the data,
+then train one seed.
 
 Usage:
     modal run scripts/modal_run_mvdec.py --dataset 20NEWS \
         --protocol mvdec_2025_view2_direct_23_split_cap60_windows_v1 \
         --commit <sha> --seeds 42,43,44 --out artifacts/modal_out/<name>
+    modal run scripts/modal_run_mvdec.py --dataset COIL20 \
+        --commit <sha> --seeds 42 --out artifacts/modal_out/<name>
 """
 
 import io
@@ -18,9 +23,17 @@ from pathlib import Path
 import modal
 
 REPO_URL = "https://github.com/vdat-18/mvdec_fpmax.git"
-DATASETS = ("REUTERS", "RCV1", "20NEWS")
+TEXT_DATASETS = ("REUTERS", "RCV1", "20NEWS")
+IMAGE_DATASETS = ("MNIST", "USPS", "COIL20", "FRGC")
+LOCAL_IMAGE_DATA = (
+    Path(__file__).resolve().parents[1] / "output/dekm_image_runs/datasets"
+)
+REMOTE_IMAGE_DATA = "/datasets"
 SKLEARN_FETCH = {
-    "RCV1": "from sklearn.datasets import fetch_rcv1; fetch_rcv1(download_if_missing=True)",
+    "RCV1": (
+        "from sklearn.datasets import fetch_rcv1; "
+        "fetch_rcv1(download_if_missing=True)"
+    ),
     "20NEWS": (
         "from sklearn.datasets import fetch_20newsgroups; "
         "fetch_20newsgroups(subset='all', download_if_missing=True)"
@@ -30,18 +43,45 @@ SKLEARN_FETCH = {
 image = (
     modal.Image.debian_slim(python_version="3.11")
     .apt_install("git")
-    .pip_install("tensorflow[and-cuda]==2.18.*", "gdown")
+    .pip_install("tensorflow[and-cuda]==2.18.*", "gdown", "h5py")
 )
+if LOCAL_IMAGE_DATA.exists():
+    image = image.add_local_dir(str(LOCAL_IMAGE_DATA), remote_path=REMOTE_IMAGE_DATA)
 app = modal.App("mvdec-run", image=image)
 
 
-@app.function(gpu="T4", timeout=4 * 60 * 60)
-def train_seed(dataset: str, protocol: str, commit: str, seed: int) -> bytes:
-    """Train one seed and return its output directory and log as a tar.gz archive."""
-    repo, out = Path("/tmp/mvdec_fpmax"), Path("/tmp/out")
+def checkout(commit: str) -> Path:
+    """Clone the repository at ``commit`` and install it."""
+    repo = Path("/tmp/mvdec_fpmax")
     subprocess.run(["git", "clone", "-q", REPO_URL, str(repo)], check=True)
     subprocess.run(["git", "checkout", "-q", commit], cwd=repo, check=True)
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-e", str(repo)], check=True)
+    subprocess.run(
+        [sys.executable, "-m", "pip", "install", "-q", "-e", str(repo)], check=True
+    )
+    return repo
+
+
+def run_logged(command: list[str], repo: Path, name: str, commit: str) -> bytes:
+    """Run ``command`` in ``repo`` logging to ``name``; tar the output directory."""
+    out = Path("/tmp/out")
+    out.mkdir(parents=True)
+    with (out / f"{name}.log").open("w", encoding="utf-8") as log:
+        log.write(f"commit: {commit}\n")
+        log.flush()
+        code = subprocess.run(
+            command, cwd=repo, stdout=log, stderr=subprocess.STDOUT
+        ).returncode
+        log.write(f"exit: {code}\n")
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz") as tar:
+        tar.add(out, arcname=name)
+    return buffer.getvalue()
+
+
+@app.function(gpu="T4", timeout=4 * 60 * 60)
+def train_text_seed(dataset: str, protocol: str, commit: str, seed: int) -> bytes:
+    """Train one text-dataset seed under ``protocol``."""
+    repo = checkout(commit)
     subprocess.run(
         [sys.executable, "scripts/fetch_dekm_release.py", "--datasets", dataset],
         cwd=repo,
@@ -49,38 +89,66 @@ def train_seed(dataset: str, protocol: str, commit: str, seed: int) -> bytes:
     )
     if dataset in SKLEARN_FETCH:
         subprocess.run([sys.executable, "-c", SKLEARN_FETCH[dataset]], check=True)
-
-    out.mkdir(parents=True)
-    log_path = out / f"{dataset}_seed_{seed}.log"
     command = [
-        sys.executable, "-u", "src/representation_learning/MVDEC_dense.py", dataset,
-        "--runs", "1", "--seed", str(seed),
-        "--protocol", protocol,
-        "--progress-interval", "10",
-        "--dataset-root", "external_repos/DEKM/datasets",
-        "--public-output-dir", str(out / f"seed_{seed}"),
+        sys.executable,
+        "-u",
+        "src/representation_learning/MVDEC_dense.py",
+        dataset,
+        "--runs",
+        "1",
+        "--seed",
+        str(seed),
+        "--protocol",
+        protocol,
+        "--progress-interval",
+        "10",
+        "--dataset-root",
+        "external_repos/DEKM/datasets",
+        "--public-output-dir",
+        f"/tmp/out/seed_{seed}",
     ]
-    with log_path.open("w", encoding="utf-8") as log:
-        log.write(f"commit: {commit}\n")
-        log.flush()
-        code = subprocess.run(command, cwd=repo, stdout=log, stderr=subprocess.STDOUT).returncode
-        log.write(f"exit: {code}\n")
+    return run_logged(command, repo, f"{dataset}_seed_{seed}", commit)
 
-    buffer = io.BytesIO()
-    with tarfile.open(fileobj=buffer, mode="w:gz") as tar:
-        tar.add(out, arcname=f"{dataset}_seed_{seed}")
-    return buffer.getvalue()
+
+@app.function(gpu="T4", timeout=8 * 60 * 60)
+def train_image_seed(dataset: str, commit: str, seed: int) -> bytes:
+    """Train one image-dataset seed with the image MvDEC."""
+    repo = checkout(commit)
+    command = [
+        sys.executable,
+        "-u",
+        "src/representation_learning/MVDEC.py",
+        dataset,
+        "--runs",
+        "1",
+        "--seed",
+        str(seed),
+        "--dataset-root",
+        REMOTE_IMAGE_DATA,
+        "--export-dir",
+        f"/tmp/out/seed_{seed}",
+    ]
+    return run_logged(command, repo, f"{dataset}_seed_{seed}", commit)
 
 
 @app.local_entrypoint()
-def main(dataset: str, protocol: str, commit: str, seeds: str, out: str):
-    if dataset not in DATASETS:
-        raise ValueError(f"dataset must be one of {DATASETS}")
+def main(dataset: str, commit: str, seeds: str, out: str, protocol: str = ""):
     seed_list = [int(seed) for seed in seeds.split(",")]
+    if dataset in TEXT_DATASETS:
+        if not protocol:
+            raise ValueError(f"{dataset} needs --protocol.")
+        jobs = [(dataset, protocol, commit, seed) for seed in seed_list]
+        results = train_text_seed.starmap(jobs)
+    elif dataset in IMAGE_DATASETS:
+        if not LOCAL_IMAGE_DATA.exists():
+            raise FileNotFoundError(f"Image data not found: {LOCAL_IMAGE_DATA}")
+        jobs = [(dataset, commit, seed) for seed in seed_list]
+        results = train_image_seed.starmap(jobs)
+    else:
+        raise ValueError(f"dataset must be one of {TEXT_DATASETS + IMAGE_DATASETS}")
     target = Path(out)
     target.mkdir(parents=True, exist_ok=True)
-    jobs = [(dataset, protocol, commit, seed) for seed in seed_list]
-    for seed, archive in zip(seed_list, train_seed.starmap(jobs), strict=True):
+    for seed, archive in zip(seed_list, results, strict=True):
         with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as tar:
             tar.extractall(target, filter="data")
         print(f"saved seed {seed} to {target}", flush=True)

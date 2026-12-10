@@ -6,7 +6,10 @@ image autoencoder (``DEKM.py``), View2 is a U-Net with skip connections, and the
 two latents are averaged (Eq. 4). Training follows the Run A recipe of
 MVDEC_dense.py: both views are pretrained as autoencoders, then refined jointly
 with L1 (reconstruction of both views) plus L4 (DEKM's greedy loss on the fused
-latent), and refinement stops once under 0.1% of the samples change cluster.
+latent). Refinement stops once under 0.1% of the samples change cluster, or after
+MAX_REFINE_WINDOWS K-Means windows: without that cap the two-view model can fail to
+converge and the latents shrink for thousands of steps (seen on 20NEWS). The
+reported scores come from a fresh 100-restart K-Means on each view's latent.
 
 Rows are shuffled per seed exactly as ``DEKM.py`` does, so each exported bundle
 holds the same objects as the DEKM bundle of the same dataset and seed.
@@ -23,7 +26,7 @@ from scipy.optimize import linear_sum_assignment
 from sklearn.cluster import KMeans
 from tensorflow.keras import layers
 from tensorflow.keras.models import Model
-from utils import get_ACC_NMI, get_xy, log_csv, save_study_bundle
+from utils import get_ACC_NMI, get_xy, save_study_bundle
 
 # (image shape, number of clusters); the latent width equals the cluster count.
 IMAGE_DATASETS = {
@@ -33,6 +36,9 @@ IMAGE_DATASETS = {
     "FRGC": ((32, 32, 3), 20),
 }
 GREEDY_INDEX = -1  # eigenvalues are sorted ascending: the last one is the largest
+UPDATE_INTERVAL = 40  # steps per K-Means window, as DEKM.py on images
+MAX_REFINE_WINDOWS = 60  # the cap used for 20NEWS, where DEKM alone stops near 60
+KMEANS_N_INIT = 100
 INIT = "glorot_uniform"
 
 
@@ -215,7 +221,7 @@ def refine(
     variables = model1.trainable_variables + model2.trainable_variables
     n_batches = -(-len(x) // batch_size)
     assignment = np.full(len(x), -1)
-    n_init = 100
+    n_init = KMEANS_N_INIT
     started = time.time()
     for step in range(max_steps):
         if step % update_interval == 0:
@@ -259,7 +265,7 @@ def refine(
     return "max_steps_reached", max_steps
 
 
-def evaluate(embedding, y, n_clusters, seed, n_init=20):
+def evaluate(embedding, y, n_clusters, seed, n_init=KMEANS_N_INIT):
     labels = KMeans(n_clusters, n_init=n_init, random_state=seed).fit_predict(embedding)
     return get_ACC_NMI(np.asarray(y), labels)
 
@@ -270,8 +276,8 @@ def run_mvdec(
     n_clusters,
     seed,
     pretrain_epochs=200,
-    max_steps=14000,
-    update_interval=40,
+    max_steps=MAX_REFINE_WINDOWS * UPDATE_INTERVAL,
+    update_interval=UPDATE_INTERVAL,
     batch_size=256,
 ):
     """Pretrain and refine both views on ``x``; returns latents, metrics, stop."""
@@ -318,7 +324,7 @@ def main():
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--export-dir", type=Path, required=True)
     parser.add_argument("--dataset-root", type=Path, default=Path("datasets"))
-    parser.add_argument("--max-steps", type=int, default=14000)
+    parser.add_argument("--max-windows", type=int, default=MAX_REFINE_WINDOWS)
     parser.add_argument("--pretrain-epochs", type=int, default=200)
     args = parser.parse_args()
     _, n_clusters = IMAGE_DATASETS[args.ds_name]
@@ -330,7 +336,14 @@ def main():
         # global seed, and the bundle must hold the DEKM bundle's rows.
         tf.keras.utils.set_random_seed(seed)
         x, y = get_xy(args.ds_name, f"{args.dataset_root}/", shuffle_seed=seed)
-        result = run_mvdec(x, y, n_clusters, seed, args.pretrain_epochs, args.max_steps)
+        result = run_mvdec(
+            x,
+            y,
+            n_clusters,
+            seed,
+            args.pretrain_epochs,
+            max_steps=args.max_windows * UPDATE_INTERVAL,
+        )
         stem = f"mvdec_{args.ds_name.lower()}__seed-{seed}"
         save_study_bundle(
             result["h_fused"],
@@ -356,7 +369,6 @@ def main():
             f"time:{time.time() - started:.0f}s"
         )
         print(line, flush=True)
-        log_csv(line.split(";"), file_name=f"mvdec_{args.ds_name}")
 
 
 if __name__ == "__main__":
