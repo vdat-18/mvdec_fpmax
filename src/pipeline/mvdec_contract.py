@@ -249,6 +249,11 @@ PUBLIC_DEKM_WIDTH_POST_SKIP_PROTOCOL_ID = (
 PUBLIC_DEKM_PLAIN_AUTOENCODER_PROTOCOL_ID = (
     "mvdec_2025_view2_dekm_plain_autoencoder_v1"
 )
+# Run A with refinement capped at 60 K-Means refresh windows (600 updates), about
+# where DEKM alone converges on 20NEWS.
+PUBLIC_DIRECT_JOINT_HEAD_CAP60_PROTOCOL_ID = (
+    "mvdec_2025_view2_direct_23_split_cap60_windows_v1"
+)
 RECONSTRUCTION_TARGET_PER_VIEW = "per_view_reconstruction"
 RECONSTRUCTION_TARGET_OUTPUT_AVERAGE = "figure1_output_average_reconstruction"
 MIN_REFINEMENT_ALT_KMEANS_REFRESH_INTERVAL = 50

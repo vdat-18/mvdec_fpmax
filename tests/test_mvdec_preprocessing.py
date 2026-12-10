@@ -1630,6 +1630,39 @@ def test_l2_normalized_average_balances_view_scale_and_handles_zero(monkeypatch)
     assert all(gradient is not None for gradient in gradients)
 
 
+def test_direct_joint_head_cap60_protocol_changes_only_refinement_budget(monkeypatch):
+    mvdec = _load_mvdec(monkeypatch)
+
+    protocol = mvdec.resolve_mvdec_protocol(
+        mvdec.PUBLIC_DIRECT_JOINT_HEAD_CAP60_PROTOCOL_ID,
+        kmeans_weight=0.0,
+        greedy_weight=1.0,
+        eigen_direction="largest",
+        target_mode="frozen_snapshot",
+    )
+
+    assert protocol == mvdec.PUBLIC_DIRECT_JOINT_HEAD_CAP60_PROTOCOL
+    assert protocol.max_training_steps == 600
+    assert protocol.kmeans_refresh_interval == (
+        mvdec.PUBLIC_DIRECT_JOINT_HEAD_PROTOCOL.kmeans_refresh_interval
+    )
+    assert mvdec.protocol_method_name(protocol) == (
+        "MvDEC-2025-View2-direct-joint-head-cap60-windows-diagnostic"
+    )
+    changed = {
+        name
+        for name in mvdec.PUBLIC_DIRECT_JOINT_HEAD_PROTOCOL.__dataclass_fields__
+        if getattr(protocol, name)
+        != getattr(mvdec.PUBLIC_DIRECT_JOINT_HEAD_PROTOCOL, name)
+    }
+    assert changed == {
+        "protocol_id",
+        "claim_scope",
+        "max_training_steps",
+        "decision_provenance",
+    }
+
+
 def test_direct_joint_head_l2norm_protocol_changes_only_fusion(monkeypatch):
     mvdec = _load_mvdec(monkeypatch)
 
