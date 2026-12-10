@@ -85,7 +85,7 @@ Chi tiết từng thí nghiệm nằm ở `MVDEC_HYPOTHESIS_TESTS_2026-10-24.md`
 | Run E: Run A thêm seed 92-131 | Xong sáng 2026-12-08 trên `vandatzz/mvdec-figure2-head-fused-s92-131`; notebook `notebooks/mvdec_2025_figure2_head_fused_reuters_seeds92_131_kaggle.ipynb`; kết quả gộp ở "Kết quả Run E" |
 | Nhiều seed cho DEKM_F đứng riêng (hơn 3 seed) | Cần để biết đuôi phân phối có chạm 0.78 / 0.61 không |
 | 20NEWS seed 44 của Run A (1400 vòng) | Bị cắt ở trần 12h. Không cần chạy lại: bản giới hạn 60 vòng đã có đủ 3 seed (xem mục 1) |
-| Chọn bản 20NEWS cho paper FPMax | Run A gốc (fused sụp) hay bản giới hạn 60 vòng (fused = View1); cần ghi rõ độ lệch khỏi paper |
+| Bản 20NEWS cho paper FPMax | **Đã chọn (2026-12-10): bản giới hạn 60 vòng**, gần paper nhất. Trong bài phải ghi rõ đã giới hạn số vòng refine |
 | Air-pollution (Sec. 5, Table 4-5) | CSV tác giả gửi đúng schema 3765 × 13 nhưng không ra được số của paper; cần dựng lại pipeline địa lý |
 
 ## 5. Hai run trên Kaggle (2026-12-07): cả A và B đã xong
