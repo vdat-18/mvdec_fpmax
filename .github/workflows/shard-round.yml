@@ -1,0 +1,100 @@
+name: shard-round
+
+# One round of FP-Max shards (called by fpmax-shards.yml). Each job resumes from
+# the results it saved earlier, skips at once if its shard is already finished,
+# runs for at most BUDGET_SECONDS, then saves its results as a release asset.
+
+on:
+  workflow_call:
+    inputs:
+      shards:
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  PACK_TAG: mvdec-pack
+  RESULTS_TAG: mvdec-results
+  BUDGET_SECONDS: "18600"
+  CONFIG: configs/fpmax_study_mvdec.json
+
+jobs:
+  shard:
+    name: ${{ matrix.dataset }} ${{ matrix.strategy }} s${{ matrix.seed }}${{ matrix.n_bins && format(' b{0}', matrix.n_bins) || '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(inputs.shards) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BASE: ${{ matrix.dataset }}__${{ matrix.strategy }}__s${{ matrix.seed }}
+      BINS: ${{ matrix.n_bins }}
+      SUPPORTS: ${{ matrix.min_supports }}
+      SHARD: ${{ matrix.dataset }}__${{ matrix.strategy }}__s${{ matrix.seed }}${{ matrix.n_bins && format('__b{0}', matrix.n_bins) || '' }}
+    steps:
+      - name: Resume earlier results
+        id: resume
+        run: |
+          mkdir work
+          for name in "$SHARD" "$BASE"; do
+            if gh release download "$RESULTS_TAG" -R "$GITHUB_REPOSITORY" -p "$name.tar.gz"; then
+              tar -xzf "$name.tar.gz" -C work
+              echo "Resumed from $name.tar.gz"
+              break
+            fi
+          done
+          if ls work/results/*.done >/dev/null 2>&1; then
+            echo "Shard already finished"
+            echo "finished=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.resume.outputs.finished != 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Fetch code and data
+        if: steps.resume.outputs.finished != 'true'
+        run: |
+          for try in 1 2 3; do
+            gh release download "$PACK_TAG" -R "$GITHUB_REPOSITORY" -p fpmax_study.zip --clobber && break
+            sleep 30
+          done
+          unzip -q -o fpmax_study.zip -d work
+          pip install -q -r work/requirements-kaggle.txt
+
+      - name: Run shard
+        id: run
+        if: steps.resume.outputs.finished != 'true'
+        working-directory: work
+        run: |
+          set +e
+          PYTHONPATH=src setsid python scripts/launch_fpmax_study.py \
+            --config "$CONFIG" --datasets "${{ matrix.dataset }}" --algorithms kprototypes \
+            --out-dir results --workers 1 \
+            --strategies "${{ matrix.strategy }}" --seeds "${{ matrix.seed }}" \
+            ${BINS:+--n-bins "$BINS"} ${SUPPORTS:+--min-supports $SUPPORTS} &
+          pid=$!
+          end=$((SECONDS + BUDGET_SECONDS))
+          while kill -0 "$pid" 2>/dev/null && [ "$SECONDS" -lt "$end" ]; do sleep 30; done
+          if kill -0 "$pid" 2>/dev/null; then
+            echo "Time budget reached; stopping and saving what is finished."
+            kill -TERM -- "-$pid"
+            sleep 30
+            kill -KILL -- "-$pid" 2>/dev/null
+          fi
+          wait "$pid"
+          echo "launcher exit=$?"
+
+      - name: Save results
+        if: always() && steps.resume.outputs.finished != 'true'
+        working-directory: work
+        run: |
+          if [ ! -d results ]; then exit 0; fi
+          tar -czf "../$SHARD.tar.gz" results
+          gh release upload "$RESULTS_TAG" -R "$GITHUB_REPOSITORY" "../$SHARD.tar.gz" --clobber
+          ls results

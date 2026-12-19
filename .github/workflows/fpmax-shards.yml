@@ -1,13 +1,8 @@
 name: fpmax-shards
 
-# One job per entry of shards/<repository owner>.json (dataset x binning strategy
-# x report seed, optionally one bin count n_bins), so the same branch splits the
-# work between accounts. A bin-count shard starts from its whole shard's saved
-# results when it has none of its own. A shard with min_supports (a space-separated
-# list) and half (hi or lo) runs only those supports.
-# Each job resumes from the results it saved earlier, runs for at most
-# BUDGET_SECONDS, then saves its results as an asset of the fpmax-results release.
-# Push again to continue the shards that are not finished.
+# Runs the shards of shards/<repository owner>.json in up to 6 chained rounds, so
+# unfinished shards continue without anyone pushing again. Each round is one call
+# of shard-round.yml; finished shards skip at once in later rounds.
 
 on:
   push:
@@ -16,11 +11,9 @@ on:
 permissions:
   contents: write
 
-env:
-  PACK_TAG: mvdec-pack
-  RESULTS_TAG: mvdec-results
-  BUDGET_SECONDS: "18600"
-  CONFIG: configs/fpmax_study_mvdec.json
+concurrency:
+  group: fpmax-shards
+  cancel-in-progress: false
 
 jobs:
   plan:
@@ -32,70 +25,44 @@ jobs:
       - id: read
         run: echo "shards=$(jq -c . "shards/${{ github.repository_owner }}.json")" >> "$GITHUB_OUTPUT"
 
-  shard:
+  round1:
     needs: plan
-    name: ${{ matrix.dataset }} ${{ matrix.strategy }} s${{ matrix.seed }}${{ matrix.n_bins && format(' b{0}', matrix.n_bins) || '' }}${{ matrix.half && format(' {0}', matrix.half) || '' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 350
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJson(needs.plan.outputs.shards) }}
-    env:
-      GH_TOKEN: ${{ github.token }}
-      BASE: ${{ matrix.dataset }}__${{ matrix.strategy }}__s${{ matrix.seed }}
-      BINS: ${{ matrix.n_bins }}
-      SUPPORTS: ${{ matrix.min_supports }}
-      SHARD: ${{ matrix.dataset }}__${{ matrix.strategy }}__s${{ matrix.seed }}${{ matrix.n_bins && format('__b{0}', matrix.n_bins) || '' }}${{ matrix.half && format('__{0}', matrix.half) || '' }}
-    steps:
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+    if: ${{ always() && needs.plan.result == 'success' }}
+    uses: ./.github/workflows/shard-round.yml
+    with:
+      shards: ${{ needs.plan.outputs.shards }}
 
-      - name: Fetch code and data
-        run: |
-          gh release download "$PACK_TAG" -R "$GITHUB_REPOSITORY" -p fpmax_study.zip
-          mkdir work
-          unzip -q fpmax_study.zip -d work
-          pip install -q -r work/requirements-kaggle.txt
+  round2:
+    needs: [plan, round1]
+    if: ${{ always() && needs.plan.result == 'success' }}
+    uses: ./.github/workflows/shard-round.yml
+    with:
+      shards: ${{ needs.plan.outputs.shards }}
 
-      - name: Resume earlier results
-        run: |
-          for name in "$SHARD" "$BASE"; do
-            if gh release download "$RESULTS_TAG" -R "$GITHUB_REPOSITORY" -p "$name.tar.gz"; then
-              tar -xzf "$name.tar.gz" -C work
-              echo "Resumed from $name.tar.gz"
-              exit 0
-            fi
-          done
-          echo "No earlier results"
+  round3:
+    needs: [plan, round2]
+    if: ${{ always() && needs.plan.result == 'success' }}
+    uses: ./.github/workflows/shard-round.yml
+    with:
+      shards: ${{ needs.plan.outputs.shards }}
 
-      - name: Run shard
-        working-directory: work
-        run: |
-          set +e
-          PYTHONPATH=src setsid python scripts/launch_fpmax_study.py \
-            --config "$CONFIG" --datasets "${{ matrix.dataset }}" --algorithms kprototypes \
-            --out-dir results --workers 1 \
-            --strategies "${{ matrix.strategy }}" --seeds "${{ matrix.seed }}" \
-            ${BINS:+--n-bins "$BINS"}             ${SUPPORTS:+--min-supports $SUPPORTS} &
-          pid=$!
-          end=$((SECONDS + BUDGET_SECONDS))
-          while kill -0 "$pid" 2>/dev/null && [ "$SECONDS" -lt "$end" ]; do sleep 30; done
-          if kill -0 "$pid" 2>/dev/null; then
-            echo "Time budget reached; stopping and saving what is finished."
-            kill -TERM -- "-$pid"
-            sleep 30
-            kill -KILL -- "-$pid" 2>/dev/null
-          fi
-          wait "$pid"
-          echo "launcher exit=$?"
+  round4:
+    needs: [plan, round3]
+    if: ${{ always() && needs.plan.result == 'success' }}
+    uses: ./.github/workflows/shard-round.yml
+    with:
+      shards: ${{ needs.plan.outputs.shards }}
 
-      - name: Save results
-        if: always()
-        working-directory: work
-        run: |
-          if [ ! -d results ]; then exit 0; fi
-          tar -czf "../$SHARD.tar.gz" results
-          gh release upload "$RESULTS_TAG" -R "$GITHUB_REPOSITORY" "../$SHARD.tar.gz" --clobber
-          ls results
+  round5:
+    needs: [plan, round4]
+    if: ${{ always() && needs.plan.result == 'success' }}
+    uses: ./.github/workflows/shard-round.yml
+    with:
+      shards: ${{ needs.plan.outputs.shards }}
+
+  round6:
+    needs: [plan, round5]
+    if: ${{ always() && needs.plan.result == 'success' }}
+    uses: ./.github/workflows/shard-round.yml
+    with:
+      shards: ${{ needs.plan.outputs.shards }}
