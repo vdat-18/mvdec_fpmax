@@ -17,9 +17,10 @@ permissions:
   contents: write
 
 env:
-  PACK_TAG: fpmax-pack
-  RESULTS_TAG: fpmax-results
+  PACK_TAG: mvdec-pack
+  RESULTS_TAG: mvdec-results
   BUDGET_SECONDS: "18600"
+  CONFIG: configs/fpmax_study_mvdec.json
 
 jobs:
   plan:
@@ -74,7 +75,7 @@ jobs:
         run: |
           set +e
           PYTHONPATH=src setsid python scripts/launch_fpmax_study.py \
-            --datasets "${{ matrix.dataset }}" --algorithms kprototypes \
+            --config "$CONFIG" --datasets "${{ matrix.dataset }}" --algorithms kprototypes \
             --out-dir results --workers 1 \
             --strategies "${{ matrix.strategy }}" --seeds "${{ matrix.seed }}" \
             ${BINS:+--n-bins "$BINS"}             ${SUPPORTS:+--min-supports $SUPPORTS} &
