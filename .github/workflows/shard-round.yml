@@ -22,7 +22,7 @@ env:
 
 jobs:
   shard:
-    name: ${{ matrix.dataset }} ${{ matrix.strategy }} s${{ matrix.seed }}${{ matrix.n_bins && format(' b{0}', matrix.n_bins) || '' }}
+    name: ${{ matrix.dataset }} ${{ matrix.strategy }} s${{ matrix.seed }}${{ matrix.n_bins && format(' b{0}', matrix.n_bins) || '' }}${{ matrix.tag && format(' {0}', matrix.tag) || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
@@ -34,7 +34,7 @@ jobs:
       BASE: ${{ matrix.dataset }}__${{ matrix.strategy }}__s${{ matrix.seed }}
       BINS: ${{ matrix.n_bins }}
       SUPPORTS: ${{ matrix.min_supports }}
-      SHARD: ${{ matrix.dataset }}__${{ matrix.strategy }}__s${{ matrix.seed }}${{ matrix.n_bins && format('__b{0}', matrix.n_bins) || '' }}
+      SHARD: ${{ matrix.dataset }}__${{ matrix.strategy }}__s${{ matrix.seed }}${{ matrix.n_bins && format('__b{0}', matrix.n_bins) || '' }}${{ matrix.tag && format('__{0}', matrix.tag) || '' }}
     steps:
       - name: Resume earlier results
         id: resume
