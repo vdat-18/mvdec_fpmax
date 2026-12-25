@@ -15,14 +15,11 @@ permissions:
   contents: write
 
 env:
-  PACK_TAG: mvdec-pack
-  RESULTS_TAG: mvdec-results
   BUDGET_SECONDS: "18600"
-  CONFIG: configs/fpmax_study_mvdec.json
 
 jobs:
   shard:
-    name: ${{ matrix.dataset }} ${{ matrix.strategy }} s${{ matrix.seed }}${{ matrix.n_bins && format(' b{0}', matrix.n_bins) || '' }}${{ matrix.tag && format(' {0}', matrix.tag) || '' }}
+    name: ${{ matrix.backbone && format('{0} ', matrix.backbone) || '' }}${{ matrix.dataset }} ${{ matrix.strategy }} s${{ matrix.seed }}${{ matrix.n_bins && format(' b{0}', matrix.n_bins) || '' }}${{ matrix.tag && format(' {0}', matrix.tag) || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
@@ -31,6 +28,10 @@ jobs:
         include: ${{ fromJson(inputs.shards) }}
     env:
       GH_TOKEN: ${{ github.token }}
+      # backbone: dekm (default) or mvdec; each has its own pack and results release
+      PACK_TAG: mnist-${{ matrix.backbone || 'dekm' }}-pack
+      RESULTS_TAG: mnist-${{ matrix.backbone || 'dekm' }}-results
+      CONFIG: ${{ matrix.backbone == 'mvdec' && 'configs/fpmax_study_mvdec.json' || 'configs/fpmax_study.json' }}
       BASE: ${{ matrix.dataset }}__${{ matrix.strategy }}__s${{ matrix.seed }}
       BINS: ${{ matrix.n_bins }}
       SUPPORTS: ${{ matrix.min_supports }}
